@@ -1,3 +1,37 @@
+## 2.0.98 — Tarım Finans raporu ve mobil arama
+
+Tarım Finans hareketleri mobilde kart görünümündedir. Tarih, tür ve kategori filtreleri listeyle birlikte gelir, gider, net ve kayıtlı yakıt litresini günceller. Eski açıklamalar otomatik miktara çevrilmez. Padok arama simgesinin metinle çakışması giderildi.
+
+## 2.0.97 — Kaydırırken sabit kalan mobil menü
+
+Menü tarayıcının sabit alt kenarına bağlanır; kaydırma sırasında konumu JavaScript ile yeniden hesaplanmaz. Ekran kenarında esneme destekleyen tarayıcılarda kapatılır.
+
+## 2.0.96 — Mobil alt menü
+
+Alt menü görünür ekranın alt kenarına hizalanır. Yeni Hayvan formunda da gösterilir; formun kaydetme çubuğu menünün üstünde kalır.
+
+## 2.0.95 — Doğum döngüsü ve modül sıralaması
+
+Önceki doğum kayıtları dikkate alınır; tekrar doğum kaydı için son doğumdan sonra yeni ve onaylı gebelik gerekir. Doğum tarihi tohumlamadan sonra olmalı ve gelecekte olmamalıdır. Modüller ekranında Varsayılan ve Türkçe A–Z sıralaması seçilebilir.
+
+## 2.0.94 — Doğumda sağmala geçiş
+
+Doğum formundaki varsayılan seçenek, doğum tarihini laktasyon başlangıcı olarak kaydeder. Seçenek kapalıysa veya daha yeni bir durum kaydı varsa mevcut durum korunur.
+
+## 2.0.93
+
+- Herd Scan yaklaşımındaki fotoğrafa bağlı kilo, vücut kondisyonu, sürü toplamı ve yem kuru madde ihtiyacı kaydı ile 406 Bovine yaklaşımındaki doğrulanmış yüz/baş kimlik referansları tek **Görüntülü Hayvan Analizi** modülünde birleştirildi.
+- Ham tahmin ile gerçek tartım ayrı tutulur. Gerçek tartım girilirse normal kilo geçmişine kaydedilir; tahmini değer tek başına GCAA, rasyon veya finans hesaplarına aktarılmaz.
+- Her sonuç kaynağı için tahmin–tartım sapması izlenir. Üç doğrulanmış örnekten sonra işletmeye özel ortalama düzeltme etkinleşir; ortalama mutlak hata ve doğruluk gösterilir.
+- Telefon ve masaüstünden yan fotoğraf/yüz referansı ekleme, BCS, güven oranı, dış iş numarası, CSV dışa aktarma ve hayvan/buzağı kartı bağlantıları eklendi. Kamera zorlanmaz; cihazın kamera/galeri seçim menüsü kullanılır.
+- Otomatik yüz tanıma veya fotoğraftan kilo modeli henüz eğitilmemişse sonuç üretilmez. Modül, doğrulanmış yerel veri setini güvenli biçimde biriktirir ve ilerideki yerel model/API bağlantısına hazırlar.
+
+## 2.0.92
+
+- Ana sayfa, yem ve padok ekranları güncel stok durumunu küçük bir revizyon kaydından kontrol eder. Aynı gün veri değişmemişse stok eşitlemesi çalışmaz.
+- Hayvan/padok nüfusu, rasyon, ek yem ve stok hareketi değişiklikleri veritabanında takip edilir. Yetkili web/mobil POST işlemi sonrasında gerekiyorsa tüketim güncellenir.
+- Yeni günün ilk ilgili erişimi, uygulama yeniden başlatılması, işlem geri alma ve çoklu işletme için kalıcı kontrol durumu eklendi. Yeniden başlatma aynı gün tekrar tüketim oluşturmaz.
+
 ## 2.0.91
 
 - Windows bağlantı iptali (ConnectionAbortedError / WinError 10053) GET ve POST sınırlarında beklenen istemci bağlantı kesilmesi olarak ele alınır. Gerçek uygulama hataları kayıtlarda görünmeye devam eder.

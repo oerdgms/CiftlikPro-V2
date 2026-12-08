@@ -1,3 +1,9 @@
+# AppEdition 2.0.93 – Görüntülü Hayvan Analizi
+
+Herd Scan tarzı fotoğrafla kilo/kondisyon takibi ile 406 Bovine tarzı hayvan kimlik referansları ÇiftlikPro içinde birleştirildi. **Modüller > Görüntülü Analiz** ekranında hayvanı seçip yan fotoğraf, yüz/baş referansı, dış uygulama tahmini, BCS ve varsa gerçek tartım eklenebilir.
+
+Tahminler gerçek tartımlardan ayrı saklanır. Gerçek tartım aynı kayıtta girilirse normal kilo geçmişine de eklenir; üç doğrulanmış tahminden sonra ilgili kaynak için işletmeye özel düzeltme uygulanır. Otomatik hayvan tanıma ve fotoğraftan kilo modeli için önce doğrulanmış saha verisi gerekir; bu sürüm doğrulanmamış bir sonucu kesin ölçüm gibi üretmez. Ayrıntılar ve kontroller: [DOGRULAMA_2_0_93.md](DOGRULAMA_2_0_93.md).
+
 # AppEdition 2.0.65 – Mobil Hayvan Kartında Tek Açık Bölüm
 
 Mobil hayvan ve buzağı detayında bir bölüm açıldığında önceki açık bölüm kapanır. Hızlı işlemler de aynı davranışı kullanır. Açık bölüme tekrar dokunarak tüm bölümler kapatılabilir. Masaüstü sekmeleri korunur.
