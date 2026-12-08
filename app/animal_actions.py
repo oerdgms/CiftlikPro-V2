@@ -56,6 +56,7 @@ def markup(ns, query):
         if event and not choice:raise ValueError('Bu hayvan için işlem seçimi geçersiz.')
         state=dairy.current_status(c,animal) if female else None
         latest=c.execute('select * from inseminations where animal_id=? order by insemination_date desc,id desc limit 1',(sid,)).fetchone() if female else None
+        birth_problem=ns['birth_cycle_error'](c,sid) if female and event in ('','birth') else ''
         pregnant=bool(ns['is_currently_pregnant'](c,sid)) if female else False
     def url(action=''):
         return '/animal-events?'+urlencode({'source':source,'id':sid,**({'event':action} if action else {})})
@@ -79,6 +80,7 @@ def markup(ns, query):
     if not event:
         links=''
         for key,label,detail,glyph,tone in options:
+            if key=='birth' and birth_problem:detail='Yeni gebelik onayı gerekli'
             target=('/'+source+'-edit?'+urlencode({'id':sid,'focus':'notes'})) if key=='note' else ('/health?'+urlencode({'app_action':'add','subject':source+':'+str(sid),'search':animal['tag']})) if key=='health' else url(key)
             links+='<a class="cp-state-choice" '+('data-cp-state-step ' if key not in ('note','health') else '')+'href="'+esc(target)+'"><span class="cp-state-icon cp-state-'+tone+'">'+icon(glyph)+'</span><span><b>'+label+'</b><small>'+detail+'</small></span>'+ref.glyph('chevron')+'</a>'
         body='<nav class="cp-state-choices" aria-label="Eklenecek durum veya işlem">'+links+'</nav>'
@@ -101,10 +103,13 @@ def markup(ns, query):
         if event=='lactating':
             fields+=field('Laktasyon Başlangıcı <small>İsteğe bağlı</small>','lactation_start',state.get('lactation_start') or '','date',f'max="{today}"')+field('Laktasyon Sırası <small>İsteğe bağlı</small>','lactation_number',state.get('lactation_number') or '','number','min="1" max="99" step="1"')+'<p class="cp-state-hint cp-state-full">Başlangıç bilinmiyorsa boş bırakabilirsin; sağım günü tahmin edilmez.</p>'
         body=form('/dairy-status/save',fields+note(),('Kuruya Çıkışı Kaydet' if event=='dry' else 'Durumu Kaydet'))
+    elif event=='birth' and birth_problem:
+        body=message(birth_problem,'inseminated','Tohumlama Kaydı Aç') if not latest or latest['pregnancy_result'] in ('Doğum','Abort','Atık') or ns['is_pregnant_value'](latest['pregnancy_result']) else message(birth_problem,'pregnant','Gebelik Durumunu Aç')
     elif event=='birth':
         fields=f'<input type="hidden" name="mother_id" value="{sid}"><input type="hidden" name="arrival_source" value="Çiftlikte Doğdu"><input type="hidden" name="purpose" value="Damızlık"><input type="hidden" name="paddock_id" value="{animal.get("paddock_id") or ""}">'
         fields+=day('Doğum Tarihi','birth_date')+field('Buzağı Küpe No <em>*</em>','tag',extra='required maxlength="30" placeholder="TR ile başlayan küpe numarası"')+'<label><span>Cinsiyet <em>*</em></span><select name="gender" required><option value="">Seçiniz</option><option>Dişi</option><option>Erkek</option></select></label>'+field('Irk <em>*</em>','breed',animal.get('breed') or '',extra='required maxlength="120"')+field('Adı / Takip No','nickname',extra='maxlength="120"')+field('Baba Küpe No','father_tag',latest['bull_tag'] if latest else '',extra='maxlength="80"')+note()
         fields+=field('Doğum / İç Üretim Değeri (₺) <small>İsteğe bağlı</small>','birth_internal_value',kind='number',extra='min="0" max="999999999999" step="0.01" inputmode="decimal" placeholder="Örn. 40000"',wide=True)+'<p class="cp-state-hint cp-state-full">Buzağının başlangıç maliyetine eklenir, annenin kalan net maliyetini üretim katkısı olarak azaltır. Nakit hareketi oluşturmaz. Boş bırakıp sonradan karttan ekleyebilirsiniz.</p>'
+        fields+='<label class="cp-state-full"><input type="checkbox" name="mother_lactating" value="yes" checked> Anneyi sağmala al</label><input type="hidden" name="mother_lactating_choice" value="1">'
         body=form('/animal-add',fields,'Doğum Bilgisi Ekle')
     elif event=='weight':
         body=form('/'+source+'/weight',hidden+day('Ölçüm Tarihi','measure_date')+field('Canlı Ağırlık (kg) <em>*</em>','weight',kind='number',extra='required min="0.1" step="0.1" placeholder="0,0"')+note(),'Kilo Ölçümü Ekle')

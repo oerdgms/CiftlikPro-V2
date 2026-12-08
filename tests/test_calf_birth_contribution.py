@@ -52,6 +52,42 @@ class CalfBirthContributionTests(unittest.TestCase):
             self.assertEqual(c.execute('select count(*) from finance').fetchone()[0],before)
             self.assertEqual([r[0] for r in c.execute('select amount from calf_internal_costs where calf_id=?',(cid,))],[42000])
 
+    def test_birth_sets_dairy_status_unless_opted_out(self):
+        import dairy_management as dairy
+        today=server.date.today().isoformat()
+        for index,opt_in in enumerate((True,False)):
+            with server.db() as c:
+                mother=c.execute("insert into animals(tag,gender,dry_since) values(?,'Dişi',?)",
+                                 (f'DRY-{index}',today)).lastrowid
+            fields=self.newborn_fields(mother,tag=f'TR58309999{index}',mother_lactating_choice='1')
+            if opt_in:fields['mother_lactating']='yes'
+            self.assertIn('başarıyla kaydedildi',self.post('/animal-add',**fields))
+            with server.db() as c:
+                row=c.execute('select * from animals where id=?',(mother,)).fetchone()
+                status=dairy.current_status(c,row)
+                self.assertEqual(status['status'],'lactating' if opt_in else 'dry')
+                self.assertEqual(status['lactation_start'],today if opt_in else None)
+                self.assertEqual(c.execute('select count(*) from milk where animal_id=?',(mother,)).fetchone()[0],0)
+
+    def test_historical_birth_requires_a_new_confirmed_cycle(self):
+        old_birth=(server.date.today()-timedelta(days=350)).isoformat()
+        new_service=(server.date.today()-timedelta(days=280)).isoformat()
+        with server.db() as c:
+            mother=c.execute("insert into animals(tag,gender) values('CYCLE-MOTHER','Dişi')").lastrowid
+            c.execute("insert into calves(tag,mother_id,birth_date) values('HISTORICAL',?,?)",(mother,old_birth))
+            cycle=c.execute("insert into inseminations(animal_id,attempt,insemination_date,pregnancy_result) values(?,1,?,'Bekleniyor')",(mother,new_service)).lastrowid
+        self.assertIn('gebeliği onaylayın',self.post('/animal-add',**self.newborn_fields(mother)))
+        with server.db() as c:
+            self.assertEqual(c.execute('select count(*) from calves where mother_id=?',(mother,)).fetchone()[0],1)
+            server.set_latest_pregnancy_result(c,cycle,'Pozitif')
+        self.assertIn('tohumlama tarihinden sonra',self.post('/animal-add',**self.newborn_fields(mother,birth_date=new_service)))
+        self.assertIn('başarıyla kaydedildi',self.post('/animal-add',**self.newborn_fields(mother,notes='Gebelik onaylandı')))
+        self.assertIn('gebeliği onaylayın',self.post('/animal-add',**self.newborn_fields(mother,tag='TR583099991')))
+        with server.db() as c:
+            self.assertEqual(c.execute('select count(*) from calves where mother_id=?',(mother,)).fetchone()[0],2)
+            self.assertEqual(c.execute('select pregnancy_result from inseminations where id=?',(cycle,)).fetchone()[0],'Doğum')
+            with self.assertRaises(ValueError):server.set_latest_pregnancy_result(c,cycle,'Pozitif')
+
     def test_newborn_blank_value_can_be_added_later(self):
         with server.db() as c:
             mother=c.execute("insert into animals(tag,gender) values('BLANK-MOTHER','Dişi')").lastrowid

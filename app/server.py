@@ -457,7 +457,7 @@ def db():
 
 def is_pregnant_value(value):
     normalized=str(value or "").strip().lower()
-    if normalized.startswith("gebe (satın alındığında"):
+    if normalized.startswith(("gebe (satın alındığında","gebe (girişte")):
         return True
     return normalized in {
         "pozitif","gebe","evet","yes","true","1","olumlu",
@@ -2311,6 +2311,8 @@ def set_latest_pregnancy_result(c, insemination_id, requested_result):
         order by insemination_date desc,id desc limit 1''',(rec['animal_id'],)).fetchone()
     if not latest or int(latest['id'])!=int(rec['id']):
         raise ValueError('Yalnız hayvanın en güncel tohumlama sonucu hızlıca değiştirilebilir.')
+    if str(rec['pregnancy_result'] or '').strip() in ('Doğum','Abort','Atık'):
+        raise ValueError('Kapanmış üreme kaydı yeniden açılamaz. Yeni tohumlama kaydı oluşturun.')
     stored=requested_result
     if requested_result=='Pozitif' and str(rec['pregnancy_source'] or '').startswith('Satın Alındığında Gebe'):
         stored='Gebe (Satın Alındığında · Tohumlama Tarihi Biliniyor)'
@@ -2320,6 +2322,26 @@ def set_latest_pregnancy_result(c, insemination_id, requested_result):
         except Exception:raise ValueError('Tohumlama tarihi geçersiz; önce ayrıntılı kaydı düzenleyin.')
     c.execute('update inseminations set pregnancy_result=?,due_date=? where id=?',(stored,due,rec['id']))
     return rec,stored,due
+
+def birth_cycle_error(c, animal_id, birth_date=None):
+    """Use existing birth history, including records created before this check."""
+    previous=c.execute("select max(birth_date),count(*) from (select birth_date from calves where mother_id=? union all select birth_date from animals where mother_id=? and arrival_source='Çiftlikte Doğdu')",(animal_id,animal_id)).fetchone()
+    latest=c.execute("select insemination_date,pregnancy_result from inseminations where animal_id=? order by insemination_date desc,id desc limit 1",(animal_id,)).fetchone()
+    active=current_pregnancy_record(c,animal_id)
+    if (not active and (previous[1] or latest)) or (active and previous[0] and (active['insemination_date'] or '')<=previous[0]):
+        return 'Yeni doğum için son doğumdan sonra yeni tohumlama kaydı açın ve gebeliği onaylayın.'
+    if birth_date is not None:
+        try:day=date.fromisoformat(birth_date)
+        except (ValueError,TypeError):return 'Geçerli doğum tarihi girin.'
+        if day>date.today():return 'Doğum tarihi gelecekte olamaz.'
+        if previous[0] and birth_date<=previous[0]:
+            return 'Yeni doğum tarihi, son kayıtlı doğumdan sonra olmalıdır.'
+        if active:
+            try:started=date.fromisoformat(active['insemination_date'])
+            except (ValueError,TypeError):return 'Önce gebeliğin tohumlama tarihini düzeltin.'
+            if day<=started:return 'Doğum tarihi yeni gebeliğin tohumlama tarihinden sonra olmalıdır.'
+    return ''
+
 
 def close_pregnancy_after_birth(c, animal_id, birth_date):
     """Doğum kaydı oluşunca yalnız ilgili son gebe kaydını kapatır."""
@@ -2334,6 +2356,25 @@ def close_pregnancy_after_birth(c, animal_id, birth_date):
     try:c.execute("update animals set dry_since='' where id=?",(animal_id,))
     except Exception:pass
     return rec['id']
+
+def finish_registered_birth(c, mother_id, birth_date, form, username):
+    import dairy_management as dairy
+    birth_date=dairy.parse_day(birth_date,'Doğum tarihi',True)
+    mother=c.execute('select * from animals where id=?',(mother_id,)).fetchone()
+    current=dairy.current_status(c,mother)
+    recorded=c.execute('select effective_date from animal_dairy_status where animal_id=?',(mother_id,)).fetchone()
+    newer=any(day and day>birth_date for day in (
+        current.get('effective_date'), mother['dry_since'], recorded['effective_date'] if recorded else None))
+    close_pregnancy_after_birth(c,mother_id,birth_date)
+    opted_out=form.get('mother_lactating_choice')=='1' and form.get('mother_lactating')!='yes'
+    if opted_out or newer:
+        c.execute('update animals set dry_since=? where id=?',(mother['dry_since'],mother_id))
+    elif current.get('status')!='lactating' or current.get('lactation_start')!=birth_date:
+        # Keep the prior dry state visible to the history writer.
+        c.execute('update animals set dry_since=? where id=?',(mother['dry_since'],mother_id))
+        dairy.save_status(c,[mother_id],'lactating',birth_date,birth_date,
+                          notes='Doğum kaydıyla sağmala alındı.',username=username,begin=False)
+
 
 def dashboard_herd_counts(c):
     """Dashboard sayaçlarını yalnız gerçekten aktif sürü kayıtlarından üretir."""
@@ -6079,7 +6120,7 @@ def page(title,body,path='/',user='admin',flash=''):
         return f'<a class="{"on" if path==url else ""}" href="{url}">{name}</a>'
     groups=[
         ('🐄 Hayvanlar',[('Sürü Merkezi','/all-animals'),('Dişi Hayvanlar','/all-animals?kind=female'),('Erkek Hayvanlar','/all-animals?kind=male'),('Buzağılar','/all-animals?kind=calf'),('Kesilen Hayvanlar','/archive/slaughtered'),('Satılan Hayvanlar','/archive/sold'),('Ölen / Kayıp Hayvanlar','/archive/lost'),('➕ Hayvan Ekle','/animal-add')]),
-        ('🐂 Besi',[('🏠 Padok Yönetimi','/paddocks'),('🌾 Yem Kataloğu','/feeds'),('🥣 Rasyon Yönetimi','/rations'),('Besi Performansı','/performance')]),
+        ('🐂 Besi',[('🏠 Padok Yönetimi','/paddocks'),('🌾 Yem Kataloğu','/feeds'),('🥣 Rasyon Yönetimi','/rations'),('Besi Performansı','/performance'),('📷 Görüntülü Analiz','/vision-analysis')]),
         ('🥛 Süt Yönetimi',[('Süt & Laktasyon Merkezi','/milk-center')]),
         ('🩺 Üreme & Sağlık',[('Üreme Merkezi','/reproduction-center'),('Kızgınlık Takibi','/estrus'),('Tohumlama','/inseminations'),('Sağlık Yönetimi','/health')]),
         ('🌾 Tarım & Ziraat',[('Genel Bakış','/agriculture'),('Tarlalar','/agriculture/fields'),('Üretim Sezonları','/agriculture/seasons'),('Tarla İşlemleri','/agriculture/operations'),('Girdi & Depo','/agriculture/inputs'),('Hasat & Mahsul','/agriculture/harvests'),('Satış & İç Transfer','/agriculture/transfers'),('Tarım Finans','/agriculture/finance'),('Tarım Raporları','/agriculture/reports')]),
@@ -6987,7 +7028,7 @@ def render_smart_animal_add(mothers,breeds,paddocks):
 <form id="smartAnimalForm" method="post" action="/animal-add" enctype="multipart/form-data" data-smart-photo-form="1"><input type="hidden" id="recordType" name="record_type" value="Dişi"><input type="hidden" id="genderValue" name="gender" value="Dişi"><input type="hidden" id="purposeValue" name="purpose" value="Süt"><input type="hidden" id="arrivalValue" name="arrival_source" value="Satın Alındı">
 <section class="smart-card"><h2>📷 Fotoğraflar <span id="photoCount" class="photo-count">0 / 8</span></h2><div class="photo-grid">{photo_slots}</div><span class="field-help">En fazla 8 fotoğraf. İlk fotoğraf profil fotoğrafı olur; büyük görseller otomatik küçültülür.</span></section>
 <section class="smart-card"><h2>Kimlik</h2><div class="smart-grid"><label class="smart-field smart-full">Küpe Numarası *<div class="tag-wrap"><span class="tag-prefix">TR</span><input id="tagDigits" name="tag_digits" inputmode="numeric" pattern="[0-9]{{8,14}}" minlength="8" maxlength="14" placeholder="583001234" required autocomplete="off"><button class="tag-scan" id="openScanner" type="button" title="Karekod veya barkod tara">⌗</button></div><span class="field-help">TR ön eki sabittir ve otomatik kaydedilir.</span><span id="tagState" class="tag-state"></span></label><label class="smart-field">Lakap / Takma Ad<input name="nickname" placeholder="Karabaş, Boncuk…"></label><label class="smart-field">Tür<select name="animal_type"><option>Sığır</option><option>Manda</option></select></label><label class="smart-field">Irk *<input id="openBreed" class="breed-open" name="breed" placeholder="Irk seçin ▾" readonly required><input id="breedValue" type="hidden"></label><div class="smart-field"><span>Cinsiyet *</span><div class="choice-row" data-choice-group="gender"><button type="button" class="choice-card" data-value="Erkek"><b>♂ Erkek</b></button><button type="button" class="choice-card active" data-value="Dişi"><b>♀ Dişi</b></button></div></div><div class="smart-field smart-full"><span>Amaç *</span><div id="purposeChoices" class="choice-row three" data-choice-group="purpose"></div></div></div></section>
-<section class="smart-card"><h2>Geliş ve Temel Bilgiler</h2><div class="smart-grid"><div class="smart-field smart-full"><span>Geliş Kaynağı *</span><div class="choice-row three" data-choice-group="arrival"><button type="button" class="choice-card active" data-value="Satın Alındı"><b>🛒 Satın Alındı</b><small>Alış ve finans bilgileri</small></button><button type="button" class="choice-card" data-value="Çiftlikte Doğdu"><b>🐮 Çiftlikte Doğdu</b><small>Anne kaydı zorunlu</small></button><button type="button" class="choice-card" data-value="Dış Transfer"><b>⇄ Dış Transfer</b><small>Başka işletmeden geldi</small></button></div></div><label class="smart-field">Doğum Tarihi<input id="birthDate" type="date" name="birth_date"><span id="ageHint" class="field-help">Girildiğinde yaş ve buzağı durumu hesaplanır.</span></label><label class="smart-field">Giriş Tarihi<input id="entryDate" type="date" name="entry_date" value="{date.today().isoformat()}" required></label><label class="smart-field">Giriş Kilosu (kg)<input type="number" min="0" step="0.1" name="purchase_weight" placeholder="Örn. 250"></label><label class="smart-field">Padok<select id="paddockId" name="paddock_id">{paddock_options}</select><span class="field-help">Çiftlikte doğan yavru boş bırakılırsa anne padokunu devralır.</span></label><label class="smart-field conditional purchase-field">Satıcı / Firma<input name="seller"></label><label class="smart-field conditional transfer-field" hidden>Geldiği İşletme<input name="transfer_from"></label><label class="smart-field conditional purchase-field">Alış Fiyatı (₺)<input type="number" min="0" step="0.01" name="purchase_price"></label><label class="smart-field conditional purchase-field">Ödeme Yöntemi<select id="purchasePaymentMethod" name="purchase_payment_method"><option>Nakit</option><option>Banka</option><option>Kredi Kartı</option><option>Vadeli</option></select></label><label id="purchaseDueDateLabel" class="smart-field conditional purchase-field" hidden>Vade Tarihi *<input id="purchaseDueDate" type="date" name="due_date"><span class="field-help">Vade günü Dashboard ve Finans ekranında hatırlatılır.</span></label><label class="smart-field smart-full conditional purchase-field"><span style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="post_purchase_finance" value="yes" checked style="width:auto;min-height:auto;margin:0"> Alış bedelini Finansa gider olarak kaydet</span></label><label class="smart-field conditional born-field" hidden>Anne Küpesi *<select id="motherId" name="mother_id">{mother_options}</select></label><label class="smart-field conditional born-field" hidden>Baba / Boğa Küpesi<input name="father_tag" placeholder="TR…"></label><label id="newbornBirthValue" class="smart-field smart-full conditional" hidden>{CALF_BIRTH_LABEL} (₺) · İsteğe bağlı<input name="birth_internal_value" type="number" min="0" max="999999999999" step="0.01" inputmode="decimal" placeholder="Örn. 40000"><span class="field-help">Buzağının başlangıç maliyetine eklenir, anneye üretim katkısı olarak yansır ve annenin kalan net maliyetini azaltır. Nakit hareketi oluşturmaz. Boş bırakıp sonradan karttan ekleyebilirsiniz.</span></label></div></section>
+<section class="smart-card"><h2>Geliş ve Temel Bilgiler</h2><div class="smart-grid"><div class="smart-field smart-full"><span>Geliş Kaynağı *</span><div class="choice-row three" data-choice-group="arrival"><button type="button" class="choice-card active" data-value="Satın Alındı"><b>🛒 Satın Alındı</b><small>Alış ve finans bilgileri</small></button><button type="button" class="choice-card" data-value="Çiftlikte Doğdu"><b>🐮 Çiftlikte Doğdu</b><small>Anne kaydı zorunlu</small></button><button type="button" class="choice-card" data-value="Dış Transfer"><b>⇄ Dış Transfer</b><small>Başka işletmeden geldi</small></button></div></div><label class="smart-field">Doğum Tarihi<input id="birthDate" type="date" name="birth_date"><span id="ageHint" class="field-help">Girildiğinde yaş ve buzağı durumu hesaplanır.</span></label><label class="smart-field">Giriş Tarihi<input id="entryDate" type="date" name="entry_date" value="{date.today().isoformat()}" required></label><label class="smart-field">Giriş Kilosu (kg)<input type="number" min="0" step="0.1" name="purchase_weight" placeholder="Örn. 250"></label><label class="smart-field">Padok<select id="paddockId" name="paddock_id">{paddock_options}</select><span class="field-help">Çiftlikte doğan yavru boş bırakılırsa anne padokunu devralır.</span></label><label class="smart-field conditional purchase-field">Satıcı / Firma<input name="seller"></label><label class="smart-field conditional transfer-field" hidden>Geldiği İşletme<input name="transfer_from"></label><label class="smart-field conditional purchase-field">Alış Fiyatı (₺)<input type="number" min="0" step="0.01" name="purchase_price"></label><label class="smart-field conditional purchase-field">Ödeme Yöntemi<select id="purchasePaymentMethod" name="purchase_payment_method"><option>Nakit</option><option>Banka</option><option>Kredi Kartı</option><option>Vadeli</option></select></label><label id="purchaseDueDateLabel" class="smart-field conditional purchase-field" hidden>Vade Tarihi *<input id="purchaseDueDate" type="date" name="due_date"><span class="field-help">Vade günü Dashboard ve Finans ekranında hatırlatılır.</span></label><label class="smart-field smart-full conditional purchase-field"><span style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="post_purchase_finance" value="yes" checked style="width:auto;min-height:auto;margin:0"> Alış bedelini Finansa gider olarak kaydet</span></label><label class="smart-field conditional born-field" hidden>Anne Küpesi *<select id="motherId" name="mother_id">{mother_options}</select></label><label class="smart-field conditional born-field" hidden>Baba / Boğa Küpesi<input name="father_tag" placeholder="TR…"></label><label id="newbornBirthValue" class="smart-field smart-full conditional" hidden>{CALF_BIRTH_LABEL} (₺) · İsteğe bağlı<input name="birth_internal_value" type="number" min="0" max="999999999999" step="0.01" inputmode="decimal" placeholder="Örn. 40000"><span class="field-help">Buzağının başlangıç maliyetine eklenir, anneye üretim katkısı olarak yansır ve annenin kalan net maliyetini azaltır. Nakit hareketi oluşturmaz. Boş bırakıp sonradan karttan ekleyebilirsiniz.</span><input type="hidden" name="mother_lactating_choice" value="1"></label><label id="newbornLactation" class="smart-field smart-full conditional" hidden><span><input type="checkbox" name="mother_lactating" value="yes" checked style="width:auto"> Anneyi sağmala al</span></label></div></section>
 <section class="smart-card"><h2>Sağlık ve Yönetim</h2><div class="smart-grid"><label class="smart-field">Karantina Durumu<select name="quarantine_status"><option>Hayır</option><option>Karantinada</option><option>Karantina Tamamlandı</option></select></label><label class="smart-field">Genel Sağlık Durumu<select name="health_status"><option>Normal</option><option>Takip Edilecek</option><option>Veteriner Kontrolü Gerekli</option><option>Tedavi Altında</option></select></label><label class="smart-field">Günlük Yem / Rasyon (₺)<input type="number" min="0" step="0.01" name="daily_feed_cost"><span class="field-help">Padokta aktif rasyon varsa maliyet otomatik hesaplanır.</span></label><label class="smart-field">Günlük Bakım (₺)<input type="number" min="0" step="0.01" name="daily_care_cost"></label><label class="smart-field">Hedef Satış Fiyatı (₺)<input type="number" min="0" step="0.01" name="target_sale_price"></label><label class="smart-field smart-full">Notlar<textarea name="notes" rows="4" placeholder="Sağlık durumu, özel notlar…"></textarea></label></div></section>
 <section id="femalePregnancyBox" class="smart-card conditional female-pregnancy"><h2>🤰 Üreme Durumu</h2><div class="smart-grid"><label class="smart-field">Hayvanın Durumu<select id="entryPregnancyStatus" name="entry_pregnancy_status" onchange="toggleEntryPregnancy()"><option value="Bos">Boş / Gebe Değil</option><option value="Gebe">Gebe</option><option value="Bilinmiyor">Bilinmiyor</option></select></label><label id="pregnancyInfoModeLabel" class="smart-field" style="display:none">Gebelik Bilgisi<select id="pregnancyInfoMode" name="pregnancy_info_mode" onchange="toggleEntryPregnancy()"><option value="date">Son Tohumlama Tarihi Biliniyor</option><option value="age">Sadece Gebelik Yaşı Biliniyor</option></select></label><label id="knownInseminationLabel" class="smart-field" style="display:none">Son Tohumlama Tarihi<input type="date" name="known_insemination_date"></label><label id="pregnancyAgeLabel" class="smart-field" style="display:none">Gebelik Yaşı (Ay)<input type="number" name="pregnancy_age_months" min="1" max="9" step="0.5"></label><label id="pregnancyEntryDateLabel" class="smart-field" style="display:none">Bilgi Tarihi<input type="date" name="pregnancy_entry_date" value="{date.today().isoformat()}"></label><div id="pregnancyEntryHint" class="smart-full mut" style="display:none">Gebelik kaydı üreme takvimine hazırlanır.</div></div></section>
 <div class="photo-upload-status" data-upload-status><span data-upload-text>Kayıt hazırlanıyor…</span><div class="upload-progress"><div class="upload-progress-bar" data-upload-bar></div></div></div><div class="smart-savebar"><span id="recordHint" class="record-hint">Dişi · Süt · Yetişkin</span><button class="btn" type="submit">✓ Sürüye Ekle</button></div></form></div>
@@ -7001,7 +7042,7 @@ def render_smart_animal_add(mothers,breeds,paddocks):
  function renderPurposes(){{const box=document.getElementById('purposeChoices'),items=purposeMap[gender.value];if(!items.some(x=>x[0]===purpose.value))purpose.value=items[0][0];box.innerHTML=items.map(x=>'<button type="button" class="choice-card '+(x[0]===purpose.value?'active':'')+'" data-value="'+x[0]+'"><b>'+x[1]+'</b><small>'+x[2]+'</small></button>').join('');}}
  function ageMonths(){{if(!birth.value)return null;const d=new Date(birth.value+'T12:00:00'),n=new Date();return Math.max(0,(n.getFullYear()-d.getFullYear())*12+n.getMonth()-d.getMonth()-(n.getDate()<d.getDate()?1:0));}}
  function syncBornPaddock(){{if(arrival.value!=='Çiftlikte Doğdu'||paddockSelect.value)return;const option=motherSelect.options[motherSelect.selectedIndex];if(option&&option.dataset.paddock)paddockSelect.value=option.dataset.paddock;}}
- function update(){{renderPurposes();const age=ageMonths(),calf=age!==null&&age<10;document.getElementById('recordType').value=calf?'Buzağı':gender.value;badge.textContent=calf?'Buzağı kaydı':'Yetişkin kaydı';document.getElementById('ageHint').textContent=age===null?'Girildiğinde yaş ve buzağı durumu hesaplanır.':age+' aylık · '+(calf?'Buzağı bölümüne kaydedilecek':'Yetişkin bölümüne kaydedilecek');hint.textContent=gender.value+' · '+purpose.value+' · '+(calf?'Buzağı':'Yetişkin');document.querySelectorAll('.purchase-field').forEach(e=>e.hidden=arrival.value!=='Satın Alındı');document.querySelectorAll('.born-field').forEach(e=>e.hidden=arrival.value!=='Çiftlikte Doğdu');document.querySelectorAll('.transfer-field').forEach(e=>e.hidden=arrival.value!=='Dış Transfer');const birthValue=document.getElementById('newbornBirthValue');birthValue.hidden=arrival.value!=='Çiftlikte Doğdu'||!calf;birthValue.querySelector('input').disabled=birthValue.hidden;motherSelect.required=arrival.value==='Çiftlikte Doğdu';if(arrival.value==='Çiftlikte Doğdu'&&birth.value)entryDate.value=birth.value;syncBornPaddock();document.querySelectorAll('.female-pregnancy').forEach(e=>e.hidden=gender.value!=='Dişi'||calf);toggleEntryPregnancy();if(typeof syncPurchaseDue==='function')syncPurchaseDue();}}
+ function update(){{renderPurposes();const age=ageMonths(),calf=age!==null&&age<10;document.getElementById('newbornLactation').hidden=!(calf&&arrival.value==='Çiftlikte Doğdu');document.getElementById('recordType').value=calf?'Buzağı':gender.value;badge.textContent=calf?'Buzağı kaydı':'Yetişkin kaydı';document.getElementById('ageHint').textContent=age===null?'Girildiğinde yaş ve buzağı durumu hesaplanır.':age+' aylık · '+(calf?'Buzağı bölümüne kaydedilecek':'Yetişkin bölümüne kaydedilecek');hint.textContent=gender.value+' · '+purpose.value+' · '+(calf?'Buzağı':'Yetişkin');document.querySelectorAll('.purchase-field').forEach(e=>e.hidden=arrival.value!=='Satın Alındı');document.querySelectorAll('.born-field').forEach(e=>e.hidden=arrival.value!=='Çiftlikte Doğdu');document.querySelectorAll('.transfer-field').forEach(e=>e.hidden=arrival.value!=='Dış Transfer');const birthValue=document.getElementById('newbornBirthValue');birthValue.hidden=arrival.value!=='Çiftlikte Doğdu'||!calf;birthValue.querySelector('input').disabled=birthValue.hidden;motherSelect.required=arrival.value==='Çiftlikte Doğdu';if(arrival.value==='Çiftlikte Doğdu'&&birth.value)entryDate.value=birth.value;syncBornPaddock();document.querySelectorAll('.female-pregnancy').forEach(e=>e.hidden=gender.value!=='Dişi'||calf);toggleEntryPregnancy();if(typeof syncPurchaseDue==='function')syncPurchaseDue();}}
  form.addEventListener('click',function(e){{const b=e.target.closest('.choice-card');if(!b)return;const group=b.closest('[data-choice-group]').dataset.choiceGroup;if(group==='gender')gender.value=b.dataset.value;if(group==='purpose')purpose.value=b.dataset.value;if(group==='arrival')arrival.value=b.dataset.value;setChoice(group,b.dataset.value);update();}});birth.addEventListener('change',update);motherSelect.addEventListener('change',syncBornPaddock);
  const digits=document.getElementById('tagDigits'),state=document.getElementById('tagState');let checkTimer;digits.addEventListener('input',function(){{digits.value=digits.value.replace(/\\D/g,'').slice(0,14);digits.setCustomValidity('');state.textContent='';clearTimeout(checkTimer);if(digits.value.length<8)return;checkTimer=setTimeout(async function(){{try{{const r=await fetch('/api/animal-tag-check?tag='+encodeURIComponent('TR'+digits.value)),j=await r.json();digits.setCustomValidity(j.exists?'Bu küpe zaten kayıtlı.':'');state.textContent=j.exists?'⚠ Bu küpe zaten kayıtlı.':'✓ Küpe kullanılabilir.';state.style.color=j.exists?'#b33128':'#176b3a';}}catch(e){{state.textContent='Küpe kayıtta yeniden doğrulanacak.'}}}},350)}});
  const breedSheet=document.getElementById('breedSheet'),breedValue=document.getElementById('breedValue'),breedOpen=document.getElementById('openBreed');breedOpen.onclick=()=>breedSheet.classList.add('open');document.querySelector('[data-close-sheet]').onclick=()=>breedSheet.classList.remove('open');breedSheet.addEventListener('click',function(e){{const b=e.target.closest('.breed-choice');if(b){{breedValue.value=b.dataset.breed;breedOpen.value=b.dataset.breed;breedSheet.classList.remove('open')}}}});document.getElementById('breedSearch').addEventListener('input',function(){{const q=this.value.toLocaleLowerCase('tr-TR');document.querySelectorAll('.breed-choice').forEach(b=>b.hidden=!b.textContent.toLocaleLowerCase('tr-TR').includes(q))}});
@@ -7788,11 +7829,14 @@ if(token)start();
                 try:date.fromisoformat(birth)
                 except Exception:return self.send_json({'ok':False,'error':'bad_request','message':'Doğum tarihi geçersiz.'},400)
                 with db() as c:
+                    c.execute('BEGIN IMMEDIATE')
                     mother=c.execute("select id,tag,paddock_id,paddock from animals where id=? and gender='Dişi' and coalesce(status,'Aktif')='Aktif'",(mid,)).fetchone()
                     if not mother:return self.send_json({'ok':False,'error':'not_found','message':'Aktif anne kaydı bulunamadı.'},404)
                     if c.execute('select 1 from animals where tag=? union all select 1 from calves where tag=? limit 1',(tag,tag)).fetchone():return self.send_json({'ok':False,'error':'duplicate_tag','message':'Bu küpe numarası zaten kullanılıyor.'},409)
+                    problem=birth_cycle_error(c,mid,birth)
+                    if problem:return self.send_json({'ok':False,'error':'birth_cycle','message':problem},409)
                     cur=c.execute("insert into calves(tag,nickname,mother_id,father_tag,birth_date,gender,breed,paddock,paddock_id,notes,status,arrival_source,entry_date) values(?,?,?,?,?,?,?,?,?,?,'Aktif','Çiftlikte Doğdu',?)",(tag,str(body.get('nickname') or '')[:120],mid,str(body.get('father_tag') or '')[:100],birth,gender,breed,mother['paddock'] or '',mother['paddock_id'],str(body.get('notes') or '')[:3000],birth))
-                    close_pregnancy_after_birth(c,mid,birth);cid=cur.lastrowid
+                    finish_registered_birth(c,mid,birth,body,api_user['username']);cid=cur.lastrowid
                 audit(api_user['username'],'Mobil doğum kaydı',f'{mother["tag"]} → {tag}',self.client_ip());return self.send_json({'ok':True,'calf_id':cid,'message':'Doğum kaydedildi; anne gebelikten düşürüldü ve buzağı oluşturuldu.'},201)
             if path=='/api/v1/reproduction':
                 with db() as con:rows=con.execute('select i.id,i.animal_id,a.tag,i.attempt,i.insemination_date,i.pregnancy_result,i.due_date from inseminations i join animals a on a.id=i.animal_id order by i.insemination_date desc,i.id desc limit 250').fetchall()
@@ -8159,7 +8203,7 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
             return self.send_html(page('İşlem Günlüğü',body,'/audit-log',u,msg))
         promote_mature_calves()
         if path in ('/','/feeds','/paddocks'):
-            try:sync_daily_paddock_feed_stock()
+            try:ensure_daily_feed_stock()
             except Exception as exc:print('[WARN] Günlük yem stok tüketimi işlenemedi:',exc)
         performance_speed.activate()
         if path=='/':
@@ -11886,6 +11930,7 @@ setTimeout(()=>setFinanceDrawer(false),0);
                 except Exception:mother_id=0
                 father_tag=(f.get('father_tag') or '').strip().upper()
                 with db() as c:
+                    if arrival=='Çiftlikte Doğdu':c.execute('BEGIN IMMEDIATE')
                     if c.execute('select 1 from animals where upper(tag)=upper(?)',(tag,)).fetchone() or c.execute('select 1 from calves where upper(tag)=upper(?)',(tag,)).fetchone():raise ValueError('Bu küpe numarası zaten kayıtlı.')
                     mother=None
                     if mother_id:
@@ -11893,6 +11938,9 @@ setTimeout(()=>setFinanceDrawer(false),0);
                             and coalesce(status,'Aktif')='Aktif'
                             and not exists(select 1 from animal_losses l where l.animal_id=animals.id)""",(mother_id,)).fetchone()
                     if arrival=='Çiftlikte Doğdu' and not mother:raise ValueError('Çiftlikte doğan hayvan için aktif anne kaydı seçin.')
+                    if arrival=='Çiftlikte Doğdu':
+                        problem=birth_cycle_error(c,mother['id'],birth_date)
+                        if problem:raise ValueError(problem)
                     paddock_id,paddock_name=resolve_entry_paddock(c,paddock_id,mother,arrival=='Çiftlikte Doğdu')
                     photo_names=[]
                     if kind=='Buzağı':
@@ -11903,7 +11951,8 @@ setTimeout(()=>setFinanceDrawer(false),0);
                             c.execute('''insert into calf_internal_costs(calf_id,cost_date,cost_type,quantity,unit,unit_cost,amount,notes,created_at)
                                 values(?,?,?,?,?,?,?,?,?)''',(subject_id,birth_date,CALF_BIRTH_COST,1,'adet',birth_value,birth_value,'Doğum kaydıyla oluşturuldu',datetime.now().isoformat(timespec='seconds')))
 
-                        if mother and birth_date:close_pregnancy_after_birth(c,mother['id'],birth_date)
+                        if mother and arrival=='Çiftlikte Doğdu':
+                            finish_registered_birth(c,mother['id'],birth_date,f,username)
                         for upload in uploads:
                             name=save_optimized_upload(f'calf_{subject_id}',upload);photo_names.append(name)
                             c.execute('insert into calf_photos(calf_id,filename,created_at,caption) values(?,?,?,?)',(subject_id,name,datetime.now().isoformat(timespec='seconds'),'Profil fotoğrafı' if len(photo_names)==1 else f'Kayıt fotoğrafı {len(photo_names)}'))
@@ -11912,6 +11961,8 @@ setTimeout(()=>setFinanceDrawer(false),0);
                         cur=c.execute('''insert into animals(tag,nickname,gender,breed,birth_date,notes,paddock,paddock_id,photo_url,sold_price,status,purchase_date,purchase_price,purchase_weight,daily_feed_cost,daily_care_cost,target_sale_price,animal_type,purpose,arrival_source,entry_date,seller,purchase_payment_method,quarantine_status,health_status,mother_id,father_tag)
                             values(?,?,?,?,?,?,?,?,?,0,'Aktif',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',(tag,f.get('nickname',''),gender,breed,birth_date,notes,paddock_name,paddock_id,'',entry_date,purchase_price,purchase_weight,daily_feed,daily_care,target_sale,animal_type,purpose,arrival,entry_date,seller,payment,quarantine,health_status,mother['id'] if mother else None,father_tag))
                         subject_id=cur.lastrowid;source='animal'
+                        if mother and arrival=='Çiftlikte Doğdu':
+                            finish_registered_birth(c,mother['id'],birth_date,f,username)
                         for upload in uploads:
                             name=save_optimized_upload(f'animal_{subject_id}',upload);photo_names.append(name)
                             c.execute('insert into animal_photos(animal_id,filename,created_at,caption) values(?,?,?,?)',(subject_id,name,datetime.now().isoformat(timespec='seconds'),'Profil fotoğrafı' if len(photo_names)==1 else f'Kayıt fotoğrafı {len(photo_names)}'))
@@ -12000,8 +12051,11 @@ setTimeout(()=>setFinanceDrawer(false),0);
                         if not bd:return self.redirect('/animal-add','Buzağı kaydı için doğum tarihi zorunludur.')
                         mother=c.execute("select id from animals where tag=? and gender='Dişi' and coalesce(status,'Aktif')='Aktif'",(mt,)).fetchone()
                         if not mother:return self.redirect('/animal-add','Anne küpesi aktif dişi hayvanlarda bulunamadı.')
+                        c.execute('BEGIN IMMEDIATE')
+                        problem=birth_cycle_error(c,mother['id'],bd)
+                        if problem:return self.redirect('/animal-add',problem)
                         c.execute('insert into calves(tag,mother_id,father_tag,birth_date,gender,notes) values(?,?,?,?,?,?)',(tag,mother['id'],f.get('father_tag',''),bd,f.get('calf_gender','Dişi'),f.get('notes','')))
-                        close_pregnancy_after_birth(c,mother['id'],bd)
+                        finish_registered_birth(c,mother['id'],bd,f,username)
                         return self.redirect('/all-animals?kind=calf','Buzağı başarıyla kaydedildi.')
                 return self.redirect('/animal-add','Geçersiz kayıt türü.')
             except sqlite3.IntegrityError:return self.redirect('/animal-add','Bu küpe numarası zaten kayıtlı.')
@@ -12461,7 +12515,13 @@ setTimeout(()=>setFinanceDrawer(false),0);
                     if not m:return self.redirect('/calves','Anne olarak yalnızca kayıtlı dişi hayvan seçilebilir.')
                     vals=(f['tag'],f['mother_id'],f.get('father_tag'),f['birth_date'],f.get('gender'),f.get('notes'))
                     if f.get('id'):c.execute('update calves set tag=?,mother_id=?,father_tag=?,birth_date=?,gender=?,notes=? where id=?',vals+(f['id'],));msg='Buzağı güncellendi.'
-                    else:c.execute('insert into calves(tag,mother_id,father_tag,birth_date,gender,notes) values(?,?,?,?,?,?)',vals);msg='Buzağı kaydedildi.'
+                    else:
+                        c.execute('BEGIN IMMEDIATE')
+                        problem=birth_cycle_error(c,m['id'],vals[3])
+                        if problem:return self.redirect('/calves',problem)
+                        c.execute('insert into calves(tag,mother_id,father_tag,birth_date,gender,notes) values(?,?,?,?,?,?)',vals)
+                        finish_registered_birth(c,m['id'],vals[3],f,username)
+                        msg='Buzağı kaydedildi.'
                     promote_mature_calves(); return self.redirect('/calves',msg)
                 if path=='/estrus':
                     aid=f.get('animal_id',''); a=c.execute("select id,tag from animals where id=? and gender='Dişi' and coalesce(status,'Aktif')='Aktif'",(aid,)).fetchone()
@@ -12636,6 +12696,7 @@ setTimeout(()=>setFinanceDrawer(false),0);
                     iid=f.get('id','')
                     rec=c.execute('select i.*,a.tag from inseminations i join animals a on a.id=i.animal_id where i.id=?',(iid,)).fetchone()
                     if not rec:return self.redirect('/inseminations','Tohumlama kaydı bulunamadı.')
+                    if rec['pregnancy_result'] in ('Doğum','Abort','Atık'):return self.redirect('/inseminations','Kapanmış üreme kaydı değiştirilemez. Yeni tohumlama kaydı oluşturun.')
                     ins_date=f.get('insemination_date','')
                     try:ins_day=date.fromisoformat(ins_date)
                     except Exception:return self.redirect('/insemination-edit?id='+str(iid),'Geçerli bir tarih girin.')
@@ -16863,8 +16924,12 @@ install_health_center(globals())
 
 from release_info import BUILD as APP_EDITION_BUILD
 performance_speed.install(globals())
+import stock_events
+stock_events.install(globals())
 import photo_delivery
 photo_delivery.install(globals())
+import vision_analysis
+vision_analysis.install(globals())
 import import_workflow
 import_workflow.install(globals())
 import multi_farm
@@ -16874,4 +16939,4 @@ import request_diagnostics
 request_diagnostics.install(globals())
 
 if __name__=='__main__':
-    init_db(); ensure_archive_schema(); promote_mature_calves(); sync_daily_paddock_feed_stock(); daily_backup(); print(f'Yerel: http://127.0.0.1:{PORT}/login');print(f'Ağ: http://{local_ip()}:{PORT}/login');QuietThreadingHTTPServer(('0.0.0.0',PORT),App).serve_forever()
+    init_db(); ensure_archive_schema(); promote_mature_calves(); ensure_daily_feed_stock(); daily_backup(); print(f'Yerel: http://127.0.0.1:{PORT}/login');print(f'Ağ: http://{local_ip()}:{PORT}/login');QuietThreadingHTTPServer(('0.0.0.0',PORT),App).serve_forever()

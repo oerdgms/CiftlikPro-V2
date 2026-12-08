@@ -37,6 +37,23 @@ class AgricultureModuleTests(unittest.TestCase):
         agri.init_schema(self.con)
         self.con.execute("INSERT INTO feed_catalog(name,active) VALUES('ARPA EZMESİ',1)")
 
+    def test_finance_report_filters_amount_and_recorded_fuel_volume(self):
+        for day,kind,category,amount,liters in (
+            ('2026-11-01','Gider','Yakıt','100','12.5'),
+            ('2026-11-30','Gider','Yakıt','200',''),
+            ('2026-12-01','Gider','Yakıt','999','50'),
+            ('2026-11-18','Gelir','Destekleme','450',''),
+        ):
+            agri.handle_post(self.con,'/agriculture/finance/save',dict(
+                tx_date=day,tx_type=kind,category=category,amount=amount,fuel_liters=liters))
+        _,html=agri.finance_page(self.con,dict(start=['2026-11-01'],end=['2026-11-30'],category=['Yakıt']))
+        self.assertIn('₺300,00',html)
+        self.assertIn('12,5 L',html)
+        self.assertIn('1 kayıtta litre bilgisi yok',html)
+        self.assertNotIn('₺999,00',html)
+        self.assertNotIn('₺450,00',html)
+        self.assertIn('2 kayıt',html)
+
     def tearDown(self):
         self.con.close()
 

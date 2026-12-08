@@ -62,6 +62,9 @@ class AnimalActionsTests(unittest.TestCase):
         self.assertNotIn('action="/reproduction-status"',self.markup('pregnant'))
 
     def test_birth_and_weight_keep_correct_subject_and_escape_user_text(self):
+        self.assertNotIn('action="/animal-add"',self.markup('birth'))
+        with server.db() as c:
+            c.execute('update calves set mother_id=0 where id=?',(self.calf,))
         text=self.markup('birth')
         self.assertIn(f'name="mother_id" value="{self.female}"',text)
         self.assertIn('name="arrival_source" value="Çiftlikte Doğdu"',text)

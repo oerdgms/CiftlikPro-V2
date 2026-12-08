@@ -67,7 +67,7 @@ def parse_day(value, label, required=False):
     return stamp.isoformat()
 
 
-def save_status(c, ids, status, effective_date, lactation_start='', lactation_number='', notes='', username='admin', bulk=False):
+def save_status(c, ids, status, effective_date, lactation_start='', lactation_number='', notes='', username='admin', bulk=False, *, begin=True):
     """Validate the entire selection first, then commit status and history atomically."""
     if status not in LABELS:
         raise ValueError('Geçerli bir laktasyon durumu seçin.')
@@ -88,7 +88,7 @@ def save_status(c, ids, status, effective_date, lactation_start='', lactation_nu
     notes = str(notes or '').strip()
     if len(notes)>1000:
         raise ValueError('Not en fazla 1000 karakter olabilir.')
-    c.execute('BEGIN IMMEDIATE')
+    if begin:c.execute('BEGIN IMMEDIATE')
     placeholders = ','.join('?' for _ in ids)
     animals = c.execute(f"""select * from animals a where a.id in ({placeholders})
         and a.gender='Dişi' and coalesce(a.status,'Aktif')='Aktif'

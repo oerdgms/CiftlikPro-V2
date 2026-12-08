@@ -30,6 +30,7 @@ def install(ns):
     for name, label in (
         ('promote_mature_calves', 'buzağı geçişi'),
         ('sync_daily_paddock_feed_stock', 'stok eşitleme'),
+        ('ensure_daily_feed_stock', 'stok kontrolü'),
         ('rebuild_feed_cost_history', 'maliyet geçmişi'),
         ('password_verify', 'şifre kontrolü'),
         ('page', 'sayfa oluşturma'),

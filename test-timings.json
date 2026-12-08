@@ -1,0 +1,2375 @@
+{
+  "tests": 591,
+  "successful": true,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "temporary_connections_tuned": 8209,
+  "durable_db": false,
+  "timings": [
+    {
+      "test": "test_reports_import.ReportImportTests.test_419_field_scenarios_250_350_500_beef_and_25l_dairy",
+      "seconds": 32.669
+    },
+    {
+      "test": "test_ration_recalculation.RationRecalculationTests.test_recalculation_prefers_small_changes_for_270_to_300_kg_example",
+      "seconds": 12.859
+    },
+    {
+      "test": "test_ration_recalculation.RationRecalculationTests.test_real_solver_preserves_locked_precision_and_rejects_out_of_bounds",
+      "seconds": 11.3
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_4191_field_260kg_eight_feed_set_solves_inside_roughage_corridor",
+      "seconds": 11.109
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_4195_growth_deficit_is_not_saved_as_limited_solution",
+      "seconds": 10.888
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_4195_energy_priority_solves_275kg_with_selected_feeds",
+      "seconds": 10.827
+    },
+    {
+      "test": "test_hotfix122bm.Hotfix122BMTests.test_batch_done_writes_health_history_for_all_selected_animals",
+      "seconds": 10.743
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_multi_calf_sale_cents_edit_and_partial_undo",
+      "seconds": 5.851
+    },
+    {
+      "test": "test_hotfix122cc.Hotfix122CCTests.test_health_form_and_post_persist_x_days_interval",
+      "seconds": 5.782
+    },
+    {
+      "test": "test_phase_recipe_lifecycle.PhaseRecipeLifecycleTests.test_active_paddock_blocks_delete_and_past_assignment_archives",
+      "seconds": 5.78
+    },
+    {
+      "test": "test_hotfix122bo.Hotfix122BOTests.test_dry_due_mark_and_clear_on_birth",
+      "seconds": 5.759
+    },
+    {
+      "test": "test_hotfix122bm.Hotfix122BMTests.test_multi_vaccine_plan_creates_one_course_and_tasks_for_each_selected_animal",
+      "seconds": 5.756
+    },
+    {
+      "test": "test_hotfix122cf.Hotfix122CFTests.test_deleting_sale_reactivates_calf",
+      "seconds": 5.728
+    },
+    {
+      "test": "test_hotfix122cf.Hotfix122CFTests.test_calf_sale_creates_linked_income_and_archives_calf",
+      "seconds": 5.698
+    },
+    {
+      "test": "test_hotfix122bi.Hotfix122BITests.test_quick_result_post_updates_and_returns_to_selected_filter",
+      "seconds": 5.564
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_concurrent_gets_and_old_tab_post_use_explicit_farm",
+      "seconds": 2.907
+    },
+    {
+      "test": "test_module_performance.ModulePerformanceTests.test_other_module_pages_and_next_get_show_updated_records",
+      "seconds": 2.004
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_existing_record_handlers_and_solver_functions_match_original",
+      "seconds": 1.948
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_http_group_details_auth_and_concurrent_filters",
+      "seconds": 1.628
+    },
+    {
+      "test": "test_module_performance.ModulePerformanceTests.test_workspace_filters_and_totals_match_without_read_reuse",
+      "seconds": 1.45
+    },
+    {
+      "test": "test_import_workflow.ImportWorkflowTests.test_other_business_and_staff_cannot_open_preview",
+      "seconds": 1.425
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_navigation_forms_assets_and_referer_binding",
+      "seconds": 1.399
+    },
+    {
+      "test": "test_ration_recalculation.RationRecalculationTests.test_http_preview_and_apply_return_to_same_ration",
+      "seconds": 1.207
+    },
+    {
+      "test": "test_synchronization.SynchronizationTests.test_html_escapes_user_text_and_native_routes_authorize_and_dedupe",
+      "seconds": 1.202
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_tape_estimate_keeps_scale_weights_and_farms_separate",
+      "seconds": 1.201
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_http_routes_share_features_and_settings_save_reset",
+      "seconds": 1.179
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_http_create_switch_csrf_and_staff_cannot_create",
+      "seconds": 1.173
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_same_photo_name_isolated_and_anonymous_denied",
+      "seconds": 1.151
+    },
+    {
+      "test": "test_mobile_full_v10.MobileFullV10.test_compile",
+      "seconds": 1.13
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_staff_grant_revoke_enforced_on_pages_photos_and_actions",
+      "seconds": 1.115
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_finance_post_stock_ration_and_settings_stay_separate",
+      "seconds": 1.091
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_shared_credentials_and_inactive_sessions",
+      "seconds": 1.085
+    },
+    {
+      "test": "test_import_workflow.ImportWorkflowTests.test_csv_preview_confirmation_is_separate_and_scoped",
+      "seconds": 1.083
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_api_membership_and_token_scope",
+      "seconds": 1.074
+    },
+    {
+      "test": "test_pwa.PWAHTTPTests.test_apple_icon_and_install_controller_are_linked_on_login_and_live_pages",
+      "seconds": 1.066
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_preview_partition_and_context_cleanup",
+      "seconds": 1.059
+    },
+    {
+      "test": "test_login_experience.LoginExperienceTests.test_public_login_has_names_only_preload_and_inline_photo",
+      "seconds": 1.053
+    },
+    {
+      "test": "test_mobile_full_v8.V8.test_compile",
+      "seconds": 1.051
+    },
+    {
+      "test": "test_animal_reports.AnimalReportMembershipTests.test_http_screen_preview_pdf_and_excel_use_the_same_membership",
+      "seconds": 1.046
+    },
+    {
+      "test": "test_dm_rate.DryMatterRateTests.test_rate_save_reloads_same_target_without_changing_feed_items",
+      "seconds": 1.044
+    },
+    {
+      "test": "test_import_workflow.ImportWorkflowTests.test_links_and_old_report_tab_open_dedicated_page",
+      "seconds": 1.041
+    },
+    {
+      "test": "test_calf_birth_contribution.CalfBirthContributionTests.test_all_birth_years_reduce_remaining_cost_without_cash_income",
+      "seconds": 1.027
+    },
+    {
+      "test": "test_calf_birth_contribution.CalfBirthContributionTests.test_newborn_registration_value_and_later_edit_without_cash_or_duplicate",
+      "seconds": 1.018
+    },
+    {
+      "test": "test_login_experience.LoginExperienceTests.test_staff_without_permission_gets_no_session",
+      "seconds": 0.986
+    },
+    {
+      "test": "test_calf_birth_contribution.CalfBirthContributionTests.test_invalid_newborn_value_creates_no_animal_or_financial_record",
+      "seconds": 0.97
+    },
+    {
+      "test": "test_calf_birth_contribution.CalfBirthContributionTests.test_birth_transfer_changes_card_net_without_posting_to_finance",
+      "seconds": 0.966
+    },
+    {
+      "test": "test_login_experience.LoginExperienceTests.test_invalid_business_and_inactive_account_cannot_create_session",
+      "seconds": 0.949
+    },
+    {
+      "test": "test_login_experience.LoginExperienceTests.test_login_selected_farm_sets_session_and_remember_cookie",
+      "seconds": 0.949
+    },
+    {
+      "test": "test_login_experience.LoginExperienceTests.test_wrong_password_keeps_selection_without_setting_cookie",
+      "seconds": 0.945
+    },
+    {
+      "test": "test_login_resilience.LoginResilienceTests.test_locked_get_has_readable_no_store_retry_and_recovers",
+      "seconds": 0.928
+    },
+    {
+      "test": "test_finance_pwa_access.FinancePWAAccessTests.test_desktop_female_male_and_calf_finance_share_residence",
+      "seconds": 0.921
+    },
+    {
+      "test": "test_login_resilience.LoginResilienceTests.test_settings_alias_and_one_business_menu_destination",
+      "seconds": 0.918
+    },
+    {
+      "test": "test_report_navigation_260.ReportNavigation260Tests.test_report_and_return_destinations_reject_other_farms_without_access",
+      "seconds": 0.916
+    },
+    {
+      "test": "test_report_navigation_260.ReportNavigation260Tests.test_report_returns_keep_selected_farm_filters_and_pdf",
+      "seconds": 0.913
+    },
+    {
+      "test": "test_login_resilience.LoginResilienceTests.test_allowed_login_verifies_password_once",
+      "seconds": 0.912
+    },
+    {
+      "test": "test_pilot_readiness.ReleaseHTTPTests.test_live_pages_use_one_asset_version",
+      "seconds": 0.908
+    },
+    {
+      "test": "test_login_resilience.LoginResilienceTests.test_login_database_error_returns_form_without_replaying_password",
+      "seconds": 0.904
+    },
+    {
+      "test": "test_login_resilience.LoginResilienceTests.test_photo_get_does_not_sync_users",
+      "seconds": 0.89
+    },
+    {
+      "test": "test_animal_edit_ui.AnimalEditTests.test_edit_pages_expose_fixed_prefix_and_keep_full_multipart_form",
+      "seconds": 0.873
+    },
+    {
+      "test": "test_dm_rate.DryMatterRateTests.test_full_target_form_persists_rate_and_milk_is_independent",
+      "seconds": 0.873
+    },
+    {
+      "test": "test_phase_recipe_lifecycle.PhaseRecipeLifecycleTests.test_all_four_can_be_deleted_and_stay_deleted_after_restart",
+      "seconds": 0.872
+    },
+    {
+      "test": "test_import_workflow.ImportWorkflowTests.test_invalid_file_and_empty_input_do_not_create_preview",
+      "seconds": 0.865
+    },
+    {
+      "test": "test_stock_events.StockEventTests.test_http_post_updates_before_following_stock_page_and_no_refresh_recalc",
+      "seconds": 0.86
+    },
+    {
+      "test": "test_import_workflow.ImportWorkflowTests.test_text_pdf_is_read_and_only_previewed",
+      "seconds": 0.842
+    },
+    {
+      "test": "test_hotfix122cb.Hotfix122CBTests.test_duplicate_post_links_existing_record_and_closes_card",
+      "seconds": 0.827
+    },
+    {
+      "test": "test_hotfix122cb.Hotfix122CBTests.test_existing_same_day_insemination_disables_duplicate_action",
+      "seconds": 0.825
+    },
+    {
+      "test": "test_mobile_birth_reminders.MobileBirthReminderTests.test_due_today_upcoming_overdue_link_and_closed_exclusions",
+      "seconds": 0.822
+    },
+    {
+      "test": "test_hotfix122cb.Hotfix122CBTests.test_partial_tag_and_text_search_picker_is_available",
+      "seconds": 0.821
+    },
+    {
+      "test": "test_login_experience.LoginExperienceTests.test_legacy_login_without_field_uses_primary_and_license_still_required",
+      "seconds": 0.821
+    },
+    {
+      "test": "test_import_workflow.ImportWorkflowTests.test_scanned_pdf_returns_json_error_and_native_retry_page",
+      "seconds": 0.819
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_slaughter_archive_search_accepts_turkish_text_and_display_date",
+      "seconds": 0.812
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_real_qr_and_datamatrix_images_open_animal_card",
+      "seconds": 0.811
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_payment_undo_and_immediate_repay_keep_one_finance_record",
+      "seconds": 0.81
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_compressed_response_and_versioned_assets_preserve_content",
+      "seconds": 0.808
+    },
+    {
+      "test": "test_hotfix122bo.Hotfix122BOTests.test_individual_estrus_prediction",
+      "seconds": 0.803
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_concurrent_payment_submits_write_one_completion_audit",
+      "seconds": 0.803
+    },
+    {
+      "test": "test_hotfix122bn.Hotfix122BNTests.test_buttons_present",
+      "seconds": 0.8
+    },
+    {
+      "test": "test_mobile_birth_reminders.MobileBirthReminderTests.test_tasks_show_today_completions_and_link_to_animal",
+      "seconds": 0.794
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_json_export_identity_and_tagged_cross_import_rejected",
+      "seconds": 0.793
+    },
+    {
+      "test": "test_workbench_draft.WorkbenchDraftTests.test_add_feed_keeps_existing_database_amounts_and_renders_draft_support",
+      "seconds": 0.792
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_backup_separate_and_cross_restore_rejected",
+      "seconds": 0.776
+    },
+    {
+      "test": "test_mobile_reference.ReferenceMobileTests.test_new_assets_and_screen_are_authenticated_without_replacing_core_forms",
+      "seconds": 0.775
+    },
+    {
+      "test": "test_hotfix122bo.Hotfix122BOTests.test_export_supports_smart_category",
+      "seconds": 0.774
+    },
+    {
+      "test": "test_finance_pwa_access.FinancePWAAccessTests.test_signed_in_pages_have_update_entry_and_public_fallback_remains",
+      "seconds": 0.771
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_registry_reopen_startup_migration_and_all_business_daily_backups",
+      "seconds": 0.767
+    },
+    {
+      "test": "test_hotfix122bt.Hotfix122BTTests.test_herd_search_finds_partial_ear_tag",
+      "seconds": 0.764
+    },
+    {
+      "test": "test_stock_events.StockEventTests.test_refresh_is_read_only_but_changes_and_rollback_are_durable",
+      "seconds": 0.764
+    },
+    {
+      "test": "test_calf_birth_contribution.CalfBirthContributionTests.test_60_day_calf_with_mother_can_update_one_birth_cost",
+      "seconds": 0.76
+    },
+    {
+      "test": "test_stock_events.StockEventTests.test_mutations_all_dirty_but_unrelated_finance_does_not",
+      "seconds": 0.759
+    },
+    {
+      "test": "test_stock_events.StockEventTests.test_explicit_sync_acknowledges_and_restart_needs_no_memory_cache",
+      "seconds": 0.758
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_first_database_preserved_new_is_empty_and_paths_restore",
+      "seconds": 0.757
+    },
+    {
+      "test": "test_photo_delivery.PhotoHTTPTests.test_photo_asset_and_herd_markup",
+      "seconds": 0.754
+    },
+    {
+      "test": "test_dm_rate.DryMatterRateTests.test_protein_summary_matches_solver_with_legacy_catalog_values",
+      "seconds": 0.753
+    },
+    {
+      "test": "test_performance_259.Performance259Tests.test_refresh_does_not_write_or_rebuild_and_population_change_is_immediate",
+      "seconds": 0.753
+    },
+    {
+      "test": "test_performance_259.Performance259Tests.test_edited_stock_transaction_is_repaired_even_if_population_is_unchanged",
+      "seconds": 0.749
+    },
+    {
+      "test": "test_stock_events.StockEventTests.test_failed_reconciliation_leaves_dirty_marker_for_retry",
+      "seconds": 0.749
+    },
+    {
+      "test": "test_stock_events.StockEventTests.test_farms_have_separate_markers",
+      "seconds": 0.749
+    },
+    {
+      "test": "test_calf_birth_contribution.CalfBirthContributionTests.test_newborn_blank_value_can_be_added_later",
+      "seconds": 0.748
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_http_auth_csrf_and_assets",
+      "seconds": 0.748
+    },
+    {
+      "test": "test_performance_259.Performance259Tests.test_login_timestamp_does_not_mirror_but_password_role_and_active_do",
+      "seconds": 0.746
+    },
+    {
+      "test": "test_animal_edit_ui.AnimalEditTests.test_existing_custom_identifiers_keep_their_original_edit_contract",
+      "seconds": 0.743
+    },
+    {
+      "test": "test_multi_farm.MultiFarmTests.test_shared_custom_backup_directory_is_partitioned",
+      "seconds": 0.741
+    },
+    {
+      "test": "test_login_resilience.LoginResilienceTests.test_unchanged_accounts_skip_target_and_changed_password_syncs",
+      "seconds": 0.74
+    },
+    {
+      "test": "test_performance_259.Performance259Tests.test_simple_menu_and_all_modules_remain_accessible",
+      "seconds": 0.739
+    },
+    {
+      "test": "test_stock_events.StockEventTests.test_new_day_and_concurrent_refresh_reconcile_once",
+      "seconds": 0.739
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_repeated_move_is_idempotent",
+      "seconds": 0.737
+    },
+    {
+      "test": "test_performance_259.Performance259Tests.test_stage_timings_reset_on_exception",
+      "seconds": 0.737
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_bulk_http_route_requires_session_and_uses_same_handler",
+      "seconds": 0.736
+    },
+    {
+      "test": "test_calf_birth_contribution.CalfBirthContributionTests.test_old_calf_without_mother_can_save_then_link_birth_cost",
+      "seconds": 0.734
+    },
+    {
+      "test": "test_hotfix122bo.Hotfix122BOTests.test_reproduction_center_has_smart_groups_and_settings",
+      "seconds": 0.733
+    },
+    {
+      "test": "test_health_workspace.HealthWorkspaceTests.test_upcoming_includes_all_sources_and_print_uses_health_filters",
+      "seconds": 0.729
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_paid_finance_amount_edit_updates_paid_amount",
+      "seconds": 0.729
+    },
+    {
+      "test": "test_ration_recalculation.RationRecalculationTests.test_failed_solver_invalid_weight_and_milk_leave_record_unchanged",
+      "seconds": 0.729
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_archive_and_card_include_health_once_and_other_expenses",
+      "seconds": 0.728
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_calf_card_and_archive_include_health_and_internal_cost_once",
+      "seconds": 0.728
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_animal_cards_use_compact_mobile_layout_without_replacing_enterprise_forms",
+      "seconds": 0.723
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_sold_archive_search_finds_adults_and_calves_by_tag",
+      "seconds": 0.721
+    },
+    {
+      "test": "test_hotfix122bu.Hotfix122BUTests.test_exe_build_files_include_decoder",
+      "seconds": 0.72
+    },
+    {
+      "test": "test_animal_edit_promoted_tag.PromotedAnimalEditTests.test_photo_update_allows_the_linked_promoted_calf_tag",
+      "seconds": 0.718
+    },
+    {
+      "test": "test_hotfix122bn.Hotfix122BNTests.test_reproduction_print_respects_category",
+      "seconds": 0.715
+    },
+    {
+      "test": "test_module_performance.ModulePerformanceTests.test_indexes_are_idempotent_and_keep_rows",
+      "seconds": 0.712
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_current_identity_and_assets",
+      "seconds": 0.71
+    },
+    {
+      "test": "test_calf_birth_contribution.CalfBirthContributionTests.test_newborn_failure_rolls_back_calf_and_birth_value_together",
+      "seconds": 0.706
+    },
+    {
+      "test": "test_animal_edit_ui.AnimalEditTests.test_invalid_digits_never_save_an_empty_or_partial_tag",
+      "seconds": 0.704
+    },
+    {
+      "test": "test_photo_delivery.PhotoHTTPTests.test_http_preview_conditional_missing_and_original",
+      "seconds": 0.703
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_http_routes_auth_license_and_native_bulk_post",
+      "seconds": 0.702
+    },
+    {
+      "test": "test_herd_toolbar.HerdToolbarTests.test_legacy_category_routes_open_the_filtered_herd_center",
+      "seconds": 0.7
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_archive_no_match_and_clear_return_correct_counts",
+      "seconds": 0.7
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix118b_dashboard_and_card_editor_render",
+      "seconds": 0.699
+    },
+    {
+      "test": "test_hotfix122bu.Hotfix122BUTests.test_code_helpers_accept_plain_url_and_digit_suffix",
+      "seconds": 0.69
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_notifications_require_session_and_use_existing_task_targets",
+      "seconds": 0.685
+    },
+    {
+      "test": "test_ration_recalculation.RationRecalculationTests.test_preview_does_not_mutate_and_apply_keeps_ration_and_paddock",
+      "seconds": 0.684
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_existing_body_classes_and_form_fields_survive",
+      "seconds": 0.678
+    },
+    {
+      "test": "test_hotfix122bm.Hotfix122BMTests.test_version",
+      "seconds": 0.678
+    },
+    {
+      "test": "test_dm_rate.DryMatterRateTests.test_solve_endpoint_passes_and_saves_selected_percentage",
+      "seconds": 0.676
+    },
+    {
+      "test": "test_hotfix122cd.Hotfix122CDTests.test_version",
+      "seconds": 0.675
+    },
+    {
+      "test": "test_animal_edit_ui.AnimalEditTests.test_adult_digit_edit_updates_linked_calf_once_and_preserves_decimal_fields",
+      "seconds": 0.673
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122l_dashboard_choice_bypasses_record_dedupe_and_changes_view",
+      "seconds": 0.673
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_lost_archive_search_matches_cause_and_keeps_record_actions",
+      "seconds": 0.672
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_shared_milk_income_is_allocated_without_duplication",
+      "seconds": 0.67
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_windows_bundle_includes_mobile_assets_and_module",
+      "seconds": 0.668
+    },
+    {
+      "test": "test_phase_recipe_lifecycle.PhaseRecipeLifecycleTests.test_upgrade_does_not_overwrite_existing_template_contents",
+      "seconds": 0.668
+    },
+    {
+      "test": "test_hotfix122bk.ReproductionPopulationTests.test_uncertain_and_birth_closed_animals_remain_visible",
+      "seconds": 0.667
+    },
+    {
+      "test": "test_hotfix122cd.Hotfix122CDTests.test_multi_plan_is_one_dashboard_job_with_all_targets",
+      "seconds": 0.667
+    },
+    {
+      "test": "test_animal_edit_ui.AnimalEditTests.test_duplicate_digits_cannot_overwrite_other_animals_or_calves",
+      "seconds": 0.666
+    },
+    {
+      "test": "test_dm_rate.DryMatterRateTests.test_rate_change_does_not_invent_new_animal_protein_requirement",
+      "seconds": 0.666
+    },
+    {
+      "test": "test_hotfix122cc.Hotfix122CCTests.test_interval_schedule_creates_only_requested_application_days",
+      "seconds": 0.666
+    },
+    {
+      "test": "test_photo_disconnect_stock_reads.PhotoDisconnectTests.test_aborted_photo_body_is_not_logged_as_application_failure",
+      "seconds": 0.665
+    },
+    {
+      "test": "test_hotfix122bm.Hotfix122BMTests.test_multi_requires_at_least_two_active_targets",
+      "seconds": 0.664
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_promoted_calf_and_inactive_target_are_rejected",
+      "seconds": 0.663
+    },
+    {
+      "test": "test_mobile_birth_reminders.MobileBirthReminderTests.test_bell_lists_birth_once_and_keeps_its_60_day_window",
+      "seconds": 0.663
+    },
+    {
+      "test": "test_animal_edit_ui.AnimalEditTests.test_promoted_calf_digit_edit_updates_the_linked_adult",
+      "seconds": 0.662
+    },
+    {
+      "test": "test_hotfix122bo.Hotfix122BOTests.test_settings_are_editable",
+      "seconds": 0.662
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_insufficient_capacity_rolls_back_entire_selection",
+      "seconds": 0.661
+    },
+    {
+      "test": "test_dm_rate.DryMatterRateTests.test_saved_rate_and_feeds_prefill_solve_drawer",
+      "seconds": 0.661
+    },
+    {
+      "test": "test_hotfix122bm.Hotfix122BMTests.test_multi_selector_is_present_and_compact",
+      "seconds": 0.66
+    },
+    {
+      "test": "test_calf_birth_contribution.CalfBirthContributionTests.test_age_day_boundaries_and_invalid_dates",
+      "seconds": 0.659
+    },
+    {
+      "test": "test_hotfix122bu.Hotfix122BUTests.test_camera_scan_redirects_to_matching_calf",
+      "seconds": 0.659
+    },
+    {
+      "test": "test_dm_rate.DryMatterRateTests.test_default_is_two_point_five_for_all_weights_and_profiles",
+      "seconds": 0.658
+    },
+    {
+      "test": "test_module_performance.ModulePerformanceTests.test_female_weights_are_not_filtered_by_beef_batch_on_other_pages",
+      "seconds": 0.658
+    },
+    {
+      "test": "test_phase_recipe_lifecycle.PhaseRecipeLifecycleTests.test_fresh_database_gets_four_recipes_once",
+      "seconds": 0.658
+    },
+    {
+      "test": "test_ration_recalculation.RationRecalculationTests.test_preview_is_owner_scoped_expires_and_cannot_be_applied_twice",
+      "seconds": 0.658
+    },
+    {
+      "test": "test_hotfix122bn.Hotfix122BNTests.test_health_plan_print_and_pdf",
+      "seconds": 0.657
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_deleting_unrelated_expense_does_not_reactivate_lost_animal",
+      "seconds": 0.657
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_config_and_display_escape_user_content",
+      "seconds": 0.656
+    },
+    {
+      "test": "test_hotfix122bt.Hotfix122BTTests.test_reproduction_modes_keep_existing_groups",
+      "seconds": 0.656
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_backdated_sale_confirmation_matches_archive_cost_at_exit",
+      "seconds": 0.656
+    },
+    {
+      "test": "test_pwa.PWAHTTPTests.test_new_assets_are_public_and_versioned_but_worker_revalidates",
+      "seconds": 0.656
+    },
+    {
+      "test": "test_ration_recalculation.RationRecalculationTests.test_duplicate_proposed_name_is_disambiguated_without_overwriting",
+      "seconds": 0.656
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_mobile_viewport_locks_page_drift_and_user_zoom",
+      "seconds": 0.655
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_mobile_bookmark_migrates_to_enterprise_login",
+      "seconds": 0.654
+    },
+    {
+      "test": "test_hotfix122cc.Hotfix122CCTests.test_schema_and_version",
+      "seconds": 0.654
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_finance_disclosure_stays_in_compact_card_header",
+      "seconds": 0.653
+    },
+    {
+      "test": "test_pilot_readiness.ReleaseHTTPTests.test_old_asset_keys_and_worker_are_not_immutable",
+      "seconds": 0.653
+    },
+    {
+      "test": "test_dm_rate.DryMatterRateTests.test_existing_database_migration_keeps_quantities_and_custom_rate",
+      "seconds": 0.652
+    },
+    {
+      "test": "test_hotfix122bu.Hotfix122BUTests.test_camera_scan_redirects_to_matching_animal",
+      "seconds": 0.652
+    },
+    {
+      "test": "test_hotfix122cg.Hotfix122CGTests.test_each_live_search_is_scoped_to_its_own_picker",
+      "seconds": 0.652
+    },
+    {
+      "test": "test_module_performance.ModulePerformanceTests.test_same_connection_write_and_next_request_see_new_price_and_settings",
+      "seconds": 0.652
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_calf_entry_patch_does_not_replace_enterprise_post_route",
+      "seconds": 0.651
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_history_panel_contains_actual_records_and_preserves_sale_forms",
+      "seconds": 0.651
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_home_uses_same_task_rows_and_population_as_desktop",
+      "seconds": 0.651
+    },
+    {
+      "test": "test_hotfix122bl.Hotfix122BLTests.test_version",
+      "seconds": 0.651
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_blank_purchase_date_uses_linked_purchase_transaction_for_cost_start",
+      "seconds": 0.651
+    },
+    {
+      "test": "test_hotfix122bn.Hotfix122BNTests.test_reproduction_pdf_is_real_pdf",
+      "seconds": 0.65
+    },
+    {
+      "test": "test_hotfix122cd.Hotfix122CDTests.test_dashboard_link_opens_exact_grouped_health_card",
+      "seconds": 0.65
+    },
+    {
+      "test": "test_hotfix122ch.Hotfix122CHTests.test_animal_finance_panel_uses_category_direction_even_before_restart",
+      "seconds": 0.65
+    },
+    {
+      "test": "test_pilot_readiness.ReleaseHTTPTests.test_nested_css_image_uses_current_version",
+      "seconds": 0.65
+    },
+    {
+      "test": "test_hotfix122bn.Hotfix122BNTests.test_version",
+      "seconds": 0.649
+    },
+    {
+      "test": "test_hotfix122cf.Hotfix122CFTests.test_finance_lists_active_calves_for_calf_sale",
+      "seconds": 0.649
+    },
+    {
+      "test": "test_pwa.PWAHTTPTests.test_public_manifest_has_distinct_maskable_icon_and_same_origin_shortcuts",
+      "seconds": 0.649
+    },
+    {
+      "test": "test_ration_recalculation.RationRecalculationTests.test_stale_ration_edit_is_rejected_without_partial_update",
+      "seconds": 0.649
+    },
+    {
+      "test": "test_hotfix122cg.Hotfix122CGTests.test_finance_renders_every_eligible_calf",
+      "seconds": 0.648
+    },
+    {
+      "test": "test_phase_recipe_lifecycle.PhaseRecipeLifecycleTests.test_upgrade_preserves_deleted_recipes_even_without_prior_tracking",
+      "seconds": 0.648
+    },
+    {
+      "test": "test_ration_recalculation.RationRecalculationTests.test_changed_feed_data_invalidates_preview",
+      "seconds": 0.648
+    },
+    {
+      "test": "test_hotfix122bl.Hotfix122BLTests.test_single_empty_group_replaces_duplicate_unprocessed_filter",
+      "seconds": 0.647
+    },
+    {
+      "test": "test_hotfix122bo.Hotfix122BOTests.test_postpartum_lifecycle",
+      "seconds": 0.647
+    },
+    {
+      "test": "test_dm_rate.DryMatterRateTests.test_custom_percentage_is_not_clamped_to_old_dynamic_bounds",
+      "seconds": 0.646
+    },
+    {
+      "test": "test_hotfix122bl.Hotfix122BLTests.test_legacy_unprocessed_url_maps_to_empty_group",
+      "seconds": 0.646
+    },
+    {
+      "test": "test_hotfix122bo.Hotfix122BOTests.test_version",
+      "seconds": 0.646
+    },
+    {
+      "test": "test_hotfix122bt.Hotfix122BTTests.test_herd_search_controls_are_injected",
+      "seconds": 0.646
+    },
+    {
+      "test": "test_module_performance.ModulePerformanceTests.test_bulk_weights_keep_original_rows_order_and_mutation_invalidation",
+      "seconds": 0.646
+    },
+    {
+      "test": "test_module_performance.ModulePerformanceTests.test_financial_results_equal_uncached_with_far_fewer_queries",
+      "seconds": 0.646
+    },
+    {
+      "test": "test_photo_disconnect_stock_reads.PhotoDisconnectTests.test_real_photo_bug_still_logs_and_returns_error",
+      "seconds": 0.646
+    },
+    {
+      "test": "test_photo_disconnect_stock_reads.StockBatchReadsTests.test_shared_recipe_updates_without_per_transaction_selects",
+      "seconds": 0.646
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_login_uses_existing_form_and_password_recovery",
+      "seconds": 0.645
+    },
+    {
+      "test": "test_hotfix122ci.FinanceIntegrityCITests.test_archived_cost_ignores_later_health_and_matches_displayed_cents",
+      "seconds": 0.645
+    },
+    {
+      "test": "test_phase_recipe_lifecycle.PhaseRecipeLifecycleTests.test_bootstrap_never_resets_edited_quantities_or_renamed_recipes",
+      "seconds": 0.645
+    },
+    {
+      "test": "test_pilot_readiness.ReleaseHTTPTests.test_build_probe_is_public_non_sensitive_and_not_cached",
+      "seconds": 0.645
+    },
+    {
+      "test": "test_hotfix122bt.Hotfix122BTTests.test_version",
+      "seconds": 0.644
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_manifest_opens_normal_enterprise_address",
+      "seconds": 0.643
+    },
+    {
+      "test": "test_hotfix122bk.ReproductionPopulationTests.test_all_32_females_visible_without_counting_birth_subset_twice",
+      "seconds": 0.643
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_invalid_or_inactive_subject_never_causes_partial_move",
+      "seconds": 0.642
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_mobile_usability_patch_exposes_real_calf_entry_and_fitted_controls",
+      "seconds": 0.642
+    },
+    {
+      "test": "test_finance_pwa_access.FinancePWAAccessTests.test_all_finance_rows_have_readable_details_and_preserve_allocated_amounts",
+      "seconds": 0.642
+    },
+    {
+      "test": "test_app_edition.AppEditionTests.test_bulk_move_updates_adult_calf_counts_names_history_together",
+      "seconds": 0.641
+    },
+    {
+      "test": "test_hotfix122cb.Hotfix122CBTests.test_version",
+      "seconds": 0.64
+    },
+    {
+      "test": "test_hotfix122bj.Hotfix122BJTests.test_dashboard_quick_payment_returns_home_and_is_idempotent",
+      "seconds": 0.634
+    },
+    {
+      "test": "test_hotfix122bj.Hotfix122BJTests.test_dashboard_and_edit_screen_offer_payment_actions",
+      "seconds": 0.619
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122w_historical_stock_count_preserves_later_movements",
+      "seconds": 0.59
+    },
+    {
+      "test": "test_reproduction_mobile.ReproductionMobileTests.test_mobile_accordion_photo_limit_and_actions_are_rendered",
+      "seconds": 0.58
+    },
+    {
+      "test": "test_herd_toolbar.HerdToolbarTests.test_view_switch_is_saved_per_user_and_rendered_without_flash",
+      "seconds": 0.552
+    },
+    {
+      "test": "test_herd_toolbar.HerdToolbarTests.test_age_sort_is_server_side_and_missing_photo_has_fallback",
+      "seconds": 0.545
+    },
+    {
+      "test": "test_herd_toolbar.HerdToolbarTests.test_filter_form_keeps_category_and_paddock",
+      "seconds": 0.545
+    },
+    {
+      "test": "test_hotfix122bi.Hotfix122BITests.test_reproduction_filters_and_quick_dialog_are_rendered",
+      "seconds": 0.544
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122w_future_bulk_assignment_keeps_todays_ration",
+      "seconds": 0.52
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122ab_future_extra_feed_edit_keeps_current_period",
+      "seconds": 0.519
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122n_bulk_ration_assignment_updates_selected_paddocks",
+      "seconds": 0.516
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_direct_pdf_is_landscape_and_repeats_table_header",
+      "seconds": 0.495
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_grouping_precedes_pagination_and_clamps_stale_page",
+      "seconds": 0.402
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_bulk_67_subjects_record_once_with_individual_cost_and_actual_date_rapel",
+      "seconds": 0.37
+    },
+    {
+      "test": "test_hotfix122ci.BackupIntegrityCITests.test_legacy_database_backup_upgrades_idempotently_and_preserves_photos",
+      "seconds": 0.36
+    },
+    {
+      "test": "test_synchronization.SynchronizationTests.test_finance_is_explicit_per_animal_and_never_duplicated",
+      "seconds": 0.337
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_feed_invoice_preview_and_ordinary_edit_delete_actions_are_preserved",
+      "seconds": 0.319
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_migration_is_repeatable_and_keeps_existing_records",
+      "seconds": 0.311
+    },
+    {
+      "test": "test_photo_delivery.PhotoTests.test_preview_cache_resize_original_unchanged_and_invalidation",
+      "seconds": 0.285
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_search_and_type_category_date_filters_keep_exact_matching_totals",
+      "seconds": 0.279
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_bulk_invalid_stale_or_mixed_stage_selection_is_atomic",
+      "seconds": 0.279
+    },
+    {
+      "test": "test_hotfix122ci.BackupIntegrityCITests.test_full_backup_restores_finance_and_photos",
+      "seconds": 0.278
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_doses_remain_separate_even_on_same_actual_date_and_description",
+      "seconds": 0.275
+    },
+    {
+      "test": "test_synchronization.SynchronizationTests.test_every_animal_has_an_exact_time_task_and_direct_link",
+      "seconds": 0.266
+    },
+    {
+      "test": "test_animal_reports.AnimalReportMembershipTests.test_active_67_matches_herd_and_excludes_four_sold_calves",
+      "seconds": 0.263
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_bulk_parasite_and_vitamin_and_paused_program",
+      "seconds": 0.263
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_case_cost_shares_and_other_health_programs_group_by_their_provenance",
+      "seconds": 0.262
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_invalid_and_future_record_roll_back_all_changes",
+      "seconds": 0.26
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_pause_delete_and_undo_keep_ledger_and_money_consistent",
+      "seconds": 0.259
+    },
+    {
+      "test": "test_hotfix122ci.BackupIntegrityCITests.test_full_empty_photo_backup_removes_later_photos",
+      "seconds": 0.258
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_legacy_course_is_grouped_when_task_provenance_exists",
+      "seconds": 0.248
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_undo_and_repeated_completion_keep_ledger_and_totals_consistent",
+      "seconds": 0.245
+    },
+    {
+      "test": "test_synchronization.SynchronizationTests.test_selection_rejects_pregnant_waiting_male_and_inactive_atomically",
+      "seconds": 0.244
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_67_existing_ledger_rows_become_one_operation_without_mutation",
+      "seconds": 0.243
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_ambiguous_health_links_are_not_grouped_or_double_counted",
+      "seconds": 0.243
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_detail_includes_all_members_and_safe_edit_links_with_escaped_text",
+      "seconds": 0.243
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_same_name_date_unrelated_records_and_different_programs_stay_separate",
+      "seconds": 0.243
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_per_animal_edit_recalculates_group_total_with_exact_cents",
+      "seconds": 0.242
+    },
+    {
+      "test": "test_text_search.HerdTextSearchTests.test_sql_search_is_read_only_and_uses_the_same_matching",
+      "seconds": 0.242
+    },
+    {
+      "test": "test_synchronization.SynchronizationTests.test_step_edit_is_local_and_keeps_an_audit_trail",
+      "seconds": 0.239
+    },
+    {
+      "test": "test_hotfix122ci.BackupIntegrityCITests.test_migration_failure_restores_previous_database_and_photos",
+      "seconds": 0.236
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_bulk_old_multi_animal_course_also_reanchors_next_dose",
+      "seconds": 0.236
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_legacy_sources_and_history_survive_the_new_workspace",
+      "seconds": 0.235
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_all_categories_and_mixed_subject_types",
+      "seconds": 0.234
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_applied_record_edit_updates_single_finance_entry",
+      "seconds": 0.233
+    },
+    {
+      "test": "test_finance_groups.FinanceGroupsTests.test_changed_payment_terms_and_status_filters_do_not_mix_groups",
+      "seconds": 0.231
+    },
+    {
+      "test": "test_synchronization.SynchronizationTests.test_templates_contain_timing_but_no_automatic_product_dose",
+      "seconds": 0.231
+    },
+    {
+      "test": "test_text_search.HerdTextSearchTests.test_search_is_applied_before_pagination_with_other_filters",
+      "seconds": 0.23
+    },
+    {
+      "test": "test_synchronization.SynchronizationTests.test_out_of_order_future_and_invalid_doses_do_not_record_applications",
+      "seconds": 0.227
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_bulk_partial_selection_and_moved_paddock_keep_unselected_animals_pending",
+      "seconds": 0.227
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_disease_optional_costs_and_exact_total_distribution",
+      "seconds": 0.226
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_milk_center_only_calls_explicit_members_sağmal",
+      "seconds": 0.218
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_bulk_treatment_keeps_days_and_daily_applications_separate",
+      "seconds": 0.218
+    },
+    {
+      "test": "test_synchronization.SynchronizationTests.test_birth_and_explicit_heifer_status_drive_filters",
+      "seconds": 0.213
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_bulk_preview_contains_all_67_animals_beyond_paginated_rows",
+      "seconds": 0.213
+    },
+    {
+      "test": "test_synchronization.SynchronizationTests.test_one_animal_can_leave_group_and_pregnancy_suppresses_pending_medicine",
+      "seconds": 0.212
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_finite_treatment_days_and_daily_applications_are_retained",
+      "seconds": 0.212
+    },
+    {
+      "test": "test_hotfix122ci.BackupIntegrityCITests.test_same_second_backups_have_distinct_names_and_contents",
+      "seconds": 0.206
+    },
+    {
+      "test": "test_hotfix122ce.Hotfix122CETests.test_backdated_paddock_ration_accumulates_without_purchase_or_birth_date",
+      "seconds": 0.203
+    },
+    {
+      "test": "test_synchronization.SynchronizationTests.test_edit_stale_revision_delete_and_reinitialization",
+      "seconds": 0.198
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_history_view_shows_each_record_once",
+      "seconds": 0.196
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_views_include_real_month_calendar_and_escape_user_text",
+      "seconds": 0.196
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_promotion_keeps_future_tasks_and_active_disease_on_the_same_animal",
+      "seconds": 0.194
+    },
+    {
+      "test": "test_synchronization.SynchronizationTests.test_insemination_requires_explicit_action_and_reuses_same_day_record",
+      "seconds": 0.192
+    },
+    {
+      "test": "test_hotfix122ce.Hotfix122CETests.test_entry_date_is_used_when_purchase_date_is_empty",
+      "seconds": 0.191
+    },
+    {
+      "test": "test_hotfix122ce.Hotfix122CETests.test_version",
+      "seconds": 0.191
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_settings_keep_legacy_desktop_editor_separate_from_new_home_editor",
+      "seconds": 0.19
+    },
+    {
+      "test": "test_hotfix122ci.BackupIntegrityCITests.test_corrupt_and_windows_traversal_backups_are_rejected",
+      "seconds": 0.189
+    },
+    {
+      "test": "test_mobile_reference.ReferenceMobileTests.test_age_sort_uses_age_and_puts_missing_birthdays_last",
+      "seconds": 0.189
+    },
+    {
+      "test": "test_hotfix122ch.Hotfix122CHTests.test_purchase_without_purchase_date_is_reconciled_to_expense",
+      "seconds": 0.185
+    },
+    {
+      "test": "test_mobile_reference.ReferenceMobileTests.test_health_plan_subject_and_calf_destinations_are_unambiguous",
+      "seconds": 0.183
+    },
+    {
+      "test": "test_dashboard_performance.DashboardPerformanceTests.test_indexes_use_existing_tables_and_are_idempotent",
+      "seconds": 0.182
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_reinitialization_preserves_status_and_animal_delete_cleans_up",
+      "seconds": 0.182
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_removed_business_shortcuts_preserve_saved_preferences",
+      "seconds": 0.18
+    },
+    {
+      "test": "test_mobile_api4_paddock_parity.PaddockParityTests.test_mobile_paddock_api_uses_shared_population",
+      "seconds": 0.178
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_layout_order_visibility_and_count_persist_per_user",
+      "seconds": 0.177
+    },
+    {
+      "test": "test_hotfix122ci.BackupIntegrityCITests.test_configured_daily_backup_runs_once_at_selected_location",
+      "seconds": 0.175
+    },
+    {
+      "test": "test_mobile_reference.ReferenceMobileTests.test_birth_closes_positive_pregnancy_in_the_mobile_list_too",
+      "seconds": 0.174
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_plan_only_and_duplicate_submit_do_not_post_health_or_finance",
+      "seconds": 0.174
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_rapel_cannot_complete_before_first_application",
+      "seconds": 0.174
+    },
+    {
+      "test": "test_animal_actions.AnimalActionsTests.test_chooser_and_forms_do_not_create_records_or_fake_insemination_dates",
+      "seconds": 0.173
+    },
+    {
+      "test": "test_mobile_api_v1.MobileApiV1Tests.test_api_animal_summary_uses_same_db",
+      "seconds": 0.173
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_recurrence_and_rapel_follow_actual_date_and_snapshot_animal_ids",
+      "seconds": 0.173
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_editor_does_not_preselect_cows_or_guess_a_start",
+      "seconds": 0.171
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_history_and_manual_dry_off_share_existing_flag",
+      "seconds": 0.167
+    },
+    {
+      "test": "test_dashboard_performance.DashboardPerformanceTests.test_failed_request_does_not_reuse_reads_outside_request",
+      "seconds": 0.166
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_home_male_card_and_link_exclude_male_calves",
+      "seconds": 0.166
+    },
+    {
+      "test": "test_animal_actions.AnimalActionsTests.test_inactive_promoted_and_invalid_subjects_cannot_open_forms",
+      "seconds": 0.165
+    },
+    {
+      "test": "test_animal_actions.AnimalActionsTests.test_pregnancy_form_targets_latest_open_record_and_closed_birth_is_not_reopened",
+      "seconds": 0.165
+    },
+    {
+      "test": "test_mobile_reference.ReferenceMobileTests.test_old_milk_without_current_lactation_is_not_counted_as_milking",
+      "seconds": 0.165
+    },
+    {
+      "test": "test_residence_finance.ResidenceFinanceIntegrationTests.test_animal_and_calf_finance_show_recorded_stay_before_unchanged_costs",
+      "seconds": 0.165
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_desktop_combines_status_kind_paddock_and_turkish_search",
+      "seconds": 0.164
+    },
+    {
+      "test": "test_mobile_reference.ReferenceMobileTests.test_search_and_pagination_are_server_wide",
+      "seconds": 0.164
+    },
+    {
+      "test": "test_animal_reports.AnimalReportMembershipTests.test_losses_are_excluded_even_with_stale_active_status",
+      "seconds": 0.163
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_invalid_layout_never_overwrites_saved_preferences",
+      "seconds": 0.163
+    },
+    {
+      "test": "test_mobile_api_v1.MobileApiV1Tests.test_mobile_token_table_exists",
+      "seconds": 0.163
+    },
+    {
+      "test": "test_animal_actions.AnimalActionsTests.test_only_adult_females_get_reproduction_and_dairy_actions",
+      "seconds": 0.162
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_desktop_and_mobile_summary_use_the_same_manual_membership",
+      "seconds": 0.162
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_manual_start_limits_lactation_total_but_keeps_actual_daily_entries",
+      "seconds": 0.162
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_stale_edits_and_completed_schedule_are_protected",
+      "seconds": 0.162
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_settings_user_content_is_escaped",
+      "seconds": 0.161
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_unknown_start_has_no_birth_derived_dim_or_projection",
+      "seconds": 0.161
+    },
+    {
+      "test": "test_synchronization.SynchronizationTests.test_application_records_actual_time_once_without_shifting_future",
+      "seconds": 0.161
+    },
+    {
+      "test": "test_mobile_api4_paddock_parity.PaddockParityTests.test_population_matches_desktop_definition",
+      "seconds": 0.16
+    },
+    {
+      "test": "test_mobile_reference.ReferenceMobileTests.test_turkish_search_kind_and_paddock_combine",
+      "seconds": 0.16
+    },
+    {
+      "test": "test_unified_health.UnifiedHealthTests.test_repeat_months_respect_month_end_and_days_are_distinct",
+      "seconds": 0.16
+    },
+    {
+      "test": "test_animal_actions.AnimalActionsTests.test_birth_and_weight_keep_correct_subject_and_escape_user_text",
+      "seconds": 0.159
+    },
+    {
+      "test": "test_mobile_api_v1.MobileApiV1Tests.test_token_hash_is_not_plain_token",
+      "seconds": 0.159
+    },
+    {
+      "test": "test_mobile_reference.ReferenceMobileTests.test_summary_and_list_share_lactation_dry_heifer_calf_groups",
+      "seconds": 0.159
+    },
+    {
+      "test": "test_animal_reports.AnimalReportMembershipTests.test_group_search_pad_and_null_status_preserve_identity_fields",
+      "seconds": 0.158
+    },
+    {
+      "test": "test_animal_reports.AnimalReportMembershipTests.test_promoted_calf_is_counted_once_and_mother_is_preserved",
+      "seconds": 0.157
+    },
+    {
+      "test": "test_hotfix122ci.BackupIntegrityCITests.test_non_ciftlik_database_is_rejected_before_current_data_changes",
+      "seconds": 0.157
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_invalid_dates_and_number_leave_every_record_unchanged",
+      "seconds": 0.157
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_twelve_selected_animals_agree_in_summary_list_and_detail",
+      "seconds": 0.157
+    },
+    {
+      "test": "test_synchronization.SynchronizationTests.test_creation_is_planning_only_and_idempotent",
+      "seconds": 0.157
+    },
+    {
+      "test": "test_animal_reports.AnimalReportMembershipTests.test_report_selection_does_not_change_source_records",
+      "seconds": 0.156
+    },
+    {
+      "test": "test_hotfix122ch.Hotfix122CHTests.test_fixed_income_categories_are_reconciled_without_touching_other",
+      "seconds": 0.155
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_invalid_member_rolls_back_the_whole_selection",
+      "seconds": 0.155
+    },
+    {
+      "test": "test_animal_reports.AnimalReportMembershipTests.test_sold_and_all_filters_keep_adults_and_calves_with_real_status",
+      "seconds": 0.153
+    },
+    {
+      "test": "test_mobile_reference.ReferenceMobileTests.test_detail_uses_canonical_financial_values_and_real_targets",
+      "seconds": 0.153
+    },
+    {
+      "test": "test_mobile_reference.ReferenceMobileTests.test_reference_content_escapes_names_and_photo_captions",
+      "seconds": 0.153
+    },
+    {
+      "test": "test_dashboard_performance.DashboardPerformanceTests.test_concurrent_request_uses_its_own_current_data",
+      "seconds": 0.152
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_desktop_filter_is_global_before_pagination",
+      "seconds": 0.152
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_layout_defaults_are_fresh_and_invalid_saved_data_falls_back",
+      "seconds": 0.152
+    },
+    {
+      "test": "test_mobile_reference.ReferenceMobileTests.test_license_uses_the_real_expiry_key",
+      "seconds": 0.152
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_existing_milk_and_birth_do_not_create_membership",
+      "seconds": 0.15
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_existing_reproductive_dry_off_overrides_manual_lactation",
+      "seconds": 0.149
+    },
+    {
+      "test": "test_mobile_reference.ReferenceMobileTests.test_inactive_lost_and_promoted_records_are_excluded",
+      "seconds": 0.149
+    },
+    {
+      "test": "test_dashboard_performance.DashboardPerformanceTests.test_repeated_dashboard_reads_match_original_with_no_repeat_sql",
+      "seconds": 0.148
+    },
+    {
+      "test": "test_dashboard_performance.DashboardPerformanceTests.test_next_request_immediately_sees_birth_and_updated_counts",
+      "seconds": 0.147
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_bulk_blanks_preserve_current_start_single_blanks_clear_it",
+      "seconds": 0.147
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_late_validation_rolls_back_an_earlier_valid_write",
+      "seconds": 0.146
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_optional_start_and_number_are_never_invented",
+      "seconds": 0.146
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_status_updates_do_not_add_milk_or_finance_rows",
+      "seconds": 0.146
+    },
+    {
+      "test": "test_manual_lactation.ManualLactationTests.test_manual_lactation_has_no_305_or_30_day_expiry",
+      "seconds": 0.145
+    },
+    {
+      "test": "test_interface_parity.InterfaceParityTests.test_module_directory_exposes_fourteen_tiles_with_a_unified_health_hub",
+      "seconds": 0.144
+    },
+    {
+      "test": "test_hotfix122ch.Hotfix122CHTests.test_version",
+      "seconds": 0.141
+    },
+    {
+      "test": "test_dashboard_performance.DashboardPerformanceTests.test_maintenance_reads_are_fresh_before_dashboard_counts",
+      "seconds": 0.14
+    },
+    {
+      "test": "test_reproduction_mobile.ReproductionMobileTests.test_reproduction_css_is_scoped_to_reproduction_center",
+      "seconds": 0.123
+    },
+    {
+      "test": "test_herd_toolbar.HerdToolbarTests.test_toolbar_is_not_in_other_modules",
+      "seconds": 0.121
+    },
+    {
+      "test": "test_photo_delivery.PhotoTests.test_concurrent_requests_and_readonly_cache",
+      "seconds": 0.094
+    },
+    {
+      "test": "test_photo_lightbox.PhotoLightboxTests.test_lightbox_is_injected_only_when_zoomable_photo_exists",
+      "seconds": 0.086
+    },
+    {
+      "test": "test_herd_toolbar.HerdToolbarTests.test_desktop_filter_controls_share_one_alignment_grid",
+      "seconds": 0.084
+    },
+    {
+      "test": "test_hotfix122bx.Hotfix122BXTests.test_page_injects_bx_css",
+      "seconds": 0.078
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122au_mobile_dashboard_tasks_do_not_scroll_sideways",
+      "seconds": 0.077
+    },
+    {
+      "test": "test_hotfix122be.Hotfix122BETests.test_mobile_reproduction_fix_and_release_names_are_packaged",
+      "seconds": 0.076
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_selected_columns_apply_to_xlsx_and_pdf",
+      "seconds": 0.076
+    },
+    {
+      "test": "test_pilot_readiness.ReleaseIdentityTests.test_release_check_is_read_only_and_passes",
+      "seconds": 0.066
+    },
+    {
+      "test": "test_hotfix122by.Hotfix122BYTests.test_debounce_standard",
+      "seconds": 0.058
+    },
+    {
+      "test": "test_daily_export.DailyExportTests.test_task_filter_invalid_fallback",
+      "seconds": 0.052
+    },
+    {
+      "test": "test_hotfix122bi.Hotfix122BITests.test_release_version_is_122bi",
+      "seconds": 0.049
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_xlsx_parse_prepare_and_export",
+      "seconds": 0.048
+    },
+    {
+      "test": "test_hotfix122bf.Hotfix122BFTests.test_desktop_dashboard_uses_balanced_three_column_flow",
+      "seconds": 0.047
+    },
+    {
+      "test": "test_hotfix122bi.Hotfix122BITests.test_quick_result_updates_only_latest_record_and_due_date",
+      "seconds": 0.046
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_418_sunar_name_migration_preserves_feed_identity_and_history_link",
+      "seconds": 0.046
+    },
+    {
+      "test": "test_hotfix122ba.Hotfix122BATests.test_birth_closes_active_pregnancy",
+      "seconds": 0.043
+    },
+    {
+      "test": "test_hotfix122bh.Hotfix122BHTests.test_birth_closed_record_is_absent_from_shared_active_count",
+      "seconds": 0.042
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122ak_dashboard_switch_css_precedes_first_paint",
+      "seconds": 0.041
+    },
+    {
+      "test": "test_hotfix122bg.Hotfix122BGTests.test_existing_birth_closes_stale_positive_pregnancy_idempotently",
+      "seconds": 0.04
+    },
+    {
+      "test": "test_hotfix122bj.Hotfix122BJTests.test_release_version_is_122bj",
+      "seconds": 0.04
+    },
+    {
+      "test": "test_mobile_animal_actions.MobileAnimalActionsTests.test_compact_action_row_is_scoped_and_loaded_in_head",
+      "seconds": 0.04
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev4_hotfix2_init_repairs_active_animal_with_loss_record",
+      "seconds": 0.04
+    },
+    {
+      "test": "test_herd_toolbar.HerdToolbarTests.test_mobile_view_fix_is_last_and_scoped_to_herd_center",
+      "seconds": 0.039
+    },
+    {
+      "test": "test_hotfix122be.Hotfix122BETests.test_dashboard_counts_birth_and_mother_paddock_stay_consistent",
+      "seconds": 0.038
+    },
+    {
+      "test": "test_hotfix122bb.Hotfix122BBTests.test_sunar_2128_exists_and_label_values_are_preserved",
+      "seconds": 0.037
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122ab_rendered_page_has_one_science_controller",
+      "seconds": 0.035
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_413_long_ration_result_is_collapsed",
+      "seconds": 0.034
+    },
+    {
+      "test": "test_daily_export.DailyExportTests.test_pdf_and_print_unicode_escape_and_empty",
+      "seconds": 0.032
+    },
+    {
+      "test": "test_hotfix122ba.Hotfix122BATests.test_dashboard_critical_stock_excludes_zero",
+      "seconds": 0.029
+    },
+    {
+      "test": "test_hotfix122bp.Hotfix122BPTests.test_desktop_has_dedicated_action_column",
+      "seconds": 0.026
+    },
+    {
+      "test": "test_hotfix122bq.Hotfix122BRTests.test_current_version",
+      "seconds": 0.026
+    },
+    {
+      "test": "test_photo_lightbox.PhotoLightboxTests.test_animal_and_calf_profile_markup_is_zoomable",
+      "seconds": 0.021
+    },
+    {
+      "test": "test_hotfix122bv.Hotfix122BVTests.test_search_camera_row_uses_single_responsive_grid",
+      "seconds": 0.02
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_4195_saved_result_with_warning_is_not_green_solved",
+      "seconds": 0.018
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix119h_functional_ration_layer_is_packaged",
+      "seconds": 0.013
+    },
+    {
+      "test": "test_mobile_api11.MobileApi11Tests.test_animal_detail_parity",
+      "seconds": 0.012
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix116_workspace_and_security_guards_are_packaged",
+      "seconds": 0.012
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122j_mobile_dashboard_uses_real_stock_and_compact_activity",
+      "seconds": 0.01
+    },
+    {
+      "test": "test_hotfix122bx.Hotfix122BXTests.test_new_filterbar_markup_and_css",
+      "seconds": 0.009
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_dev3_paddock_cards_show_real_occupants",
+      "seconds": 0.009
+    },
+    {
+      "test": "test_hotfix122bz.Hotfix122BZTests.test_archive_mobile_card_css",
+      "seconds": 0.008
+    },
+    {
+      "test": "test_mobile_api11.MobileApi11Tests.test_existing_parity_preserved",
+      "seconds": 0.008
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_dev3_health_links_and_mobile_guards_are_packaged",
+      "seconds": 0.008
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_dev4_hotfix1_finance_ui_has_unconditional_due_and_multi_feed_guards",
+      "seconds": 0.008
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix113_performance_workspace_is_compact_and_separated",
+      "seconds": 0.008
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix117_visual_workspaces_are_packaged",
+      "seconds": 0.008
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix119d_compact_mobile_feed_rows_are_packaged",
+      "seconds": 0.008
+    },
+    {
+      "test": "test_agriculture.AgricultureModuleTests.test_all_record_lists_expose_edit_and_delete_actions",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_hotfix122bz.Hotfix122BZTests.test_archive_photos_and_status",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_mobile_full_v8.V8.test_finance_fix",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_mobile_full_v8.V8.test_health_plan",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev51_disease_catalog_has_clickable_detail_content",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122f_flaked_corn_and_mobile_thumbs_are_packaged",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122g_mobile_rows_and_target_cards_are_packaged",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122h_desktop_target_cards_do_not_flash_old_view",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122i_mobile_feed_has_one_logo_and_clean_lock_badge",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122k_dashboard_mode_is_persistent_and_exclusive",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122p_workbench_bulk_paddock_picker_is_visible",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122r_mobile_feed_modal_and_calf_grid_are_packaged",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122t_mobile_feed_select_switches_to_quantity_step",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122v_stock_reconcile_sort_and_responsive_are_packaged",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122w_low_resolution_science_panel_is_forced_visible",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_report_combines_active_adults_and_calves",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_hotfix122by.Hotfix122BYTests.test_feed_no_reload_live_search",
+      "seconds": 0.006
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix118d_menu_drawer_and_contrast_are_packaged",
+      "seconds": 0.006
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122h_mobile_uses_single_real_feed_thumb",
+      "seconds": 0.006
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122m_active_paddock_ration_deducts_stock_once_and_reconciles",
+      "seconds": 0.006
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122n_dashboard_buttons_keep_choice_in_hidden_inputs",
+      "seconds": 0.006
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122o_internal_cost_and_extra_feed_ui_are_packaged",
+      "seconds": 0.006
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122s_ios_feed_modal_scroll_and_dock_hide",
+      "seconds": 0.006
+    },
+    {
+      "test": "test_agriculture.AgricultureModuleTests.test_all_agriculture_pages_render",
+      "seconds": 0.005
+    },
+    {
+      "test": "test_hotfix122be.Hotfix122BETests.test_smart_form_and_detail_language_include_newborn_guards",
+      "seconds": 0.005
+    },
+    {
+      "test": "test_hotfix122by.Hotfix122BYTests.test_herd_no_reload_live_search",
+      "seconds": 0.005
+    },
+    {
+      "test": "test_hotfix122bz.Hotfix122BZTests.test_archive_tabs_all_categories",
+      "seconds": 0.005
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122o_internal_calf_cost_survives_promotion",
+      "seconds": 0.005
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122q_extra_feed_edit_and_weight_responsive_ui",
+      "seconds": 0.005
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_4193_live_ration_rows_use_same_normalized_energy_as_solver",
+      "seconds": 0.005
+    },
+    {
+      "test": "test_mobile_api10.MobileApi10Tests.test_animal_crud",
+      "seconds": 0.004
+    },
+    {
+      "test": "test_mobile_api10.MobileApi10Tests.test_health_crud",
+      "seconds": 0.004
+    },
+    {
+      "test": "test_mobile_full_v10.MobileFullV10.test_field_modules",
+      "seconds": 0.004
+    },
+    {
+      "test": "test_mobile_full_v12.MobileFullV12.test_center_nav",
+      "seconds": 0.004
+    },
+    {
+      "test": "test_mobile_full_v8.V8.test_identity",
+      "seconds": 0.004
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev5_startup_and_inactive_treatment_guards_are_packaged",
+      "seconds": 0.004
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix119_ration_workbench2_is_presentation_only",
+      "seconds": 0.004
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix119a_mobile_ration_redesign_is_packaged",
+      "seconds": 0.004
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix119b_desktop_ration_redesign_is_packaged",
+      "seconds": 0.004
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122w_daily_use_combines_main_ration_and_extra_feed",
+      "seconds": 0.004
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_419_sunar_label_limits_survive_solver_bounds",
+      "seconds": 0.004
+    },
+    {
+      "test": "test_agriculture.AgricultureModuleTests.test_harvest_is_stock_not_income",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_agriculture.AgricultureModuleTests.test_input_and_operation_edits_reconcile_stock_and_finance",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_hotfix122bd.Hotfix122BDTests.test_dashboard_finance_task_links_directly_to_finance_edit",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_hotfix122bq.Hotfix122BRTests.test_reproduction_updates_bypass_general_record_dedupe",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_hotfix122bw.Hotfix122BWTests.test_installer_and_workflow_version",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_mobile_api10.MobileApi10Tests.test_parity_features_preserved",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_mobile_api8.MobileAPI8Tests.test_build_and_routes",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_mobile_api8.MobileAPI8Tests.test_mobile_actions_exist",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix119c_solver_result_and_mobile_dom_fix_are_packaged",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122o_extra_feed_combines_with_ration_stock_once",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_inra_reference_fields_are_separate_and_loaded_for_exact_feed",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_agriculture.AgricultureModuleTests.test_field_and_season_edits_and_guarded_deletes",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_agriculture.AgricultureModuleTests.test_harvest_and_sale_edits_reconcile_stock_and_finance",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_agriculture.AgricultureModuleTests.test_inputs_are_financed_once_and_allocated_to_season",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_agriculture.AgricultureModuleTests.test_internal_transfer_creates_three_linked_movements_and_rolls_back",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_agriculture.AgricultureModuleTests.test_internal_transfer_edit_keeps_all_linked_ledgers_in_sync",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_agriculture.AgricultureModuleTests.test_manual_finance_edit_delete_and_automatic_record_protection",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_agriculture.AgricultureModuleTests.test_overdrawn_product_stock_is_blocked",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_app_edition_2_0_10.AppEdition210LayoutTests.test_build_and_cache_identity_are_current",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_app_edition_2_0_10.AppEdition210LayoutTests.test_reproduction_filters_have_separate_label_and_count_columns",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_hotfix122bp.Hotfix122BPTests.test_mobile_actions_are_bottom_grid",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_hotfix122bp.Hotfix122BPTests.test_version_and_css_hook",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_hotfix122bq.Hotfix122BRTests.test_runtime_db_uses_standard_sqlite_connection",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_hotfix122bs.Hotfix122BsTests.test_runtime_db_is_standard_connection",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_hotfix122bs.Hotfix122BsTests.test_test_mode_context_closes_connection",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_mobile_api11.MobileApi11Tests.test_mobile_ui",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_mobile_api11.MobileApi11Tests.test_photo_api",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_mobile_api8.MobileAPI8Tests.test_reproduction_rules",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_mobile_full_v10.MobileFullV10.test_health_actions",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_mobile_full_v10.MobileFullV10.test_no_finance_total_badge",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_mobile_full_v12.MobileFullV12.test_health_repeat",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_mobile_full_v12.MobileFullV12.test_identity",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_module_performance.ReadScopeTests.test_exception_and_concurrent_requests_never_share_values",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev2_fefo_can_split_treatment_across_batches",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev2_fefo_excludes_expired_batch",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev3_female_cost_uses_same_engine_as_male",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev4_hotfix2_loss_finance_cleanup_preserves_purchase",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev4_hotfix_financed_treatment_is_not_posted_twice",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev4_hotfix_loss_avoids_duplicate_purchase_and_adds_unposted_treatment",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev4_loss_and_calf_cost_schema_is_migrated",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev51_official_cattle_medicine_catalog_is_seeded",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev5_reference_catalogs_and_verification_schema",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_medicine_stock_balance_tracks_entry_and_treatment_use",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_medicine_veterinary_schema_is_migrated",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_dev1_smart_animal_add_schema_and_mobile_form",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_dev3_health_schedule_and_duplicate_claims",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_dev4_due_date_and_multi_feed_schema",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix119h_calf_period_feed_accepts_three_month_or_unknown_age",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix119h_calf_period_feed_rejects_eleven_month_profile",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix119h_ration_item_lock_schema_is_migrated",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix119h_solver_preflight_stops_incompatible_period_feed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_414_commercial_reference_profiles_are_complete_and_normalized",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_414_high_cp_and_energy_capacity_are_explained_as_surplus",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_415_sunar_calf_grower_is_named_and_classified_without_fake_label_claim",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_418_sunar_beef_real_label_profile_and_dose",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_418_sunar_kardelen_real_label_profile_and_dose",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_intact_male_uses_nasem_growing_bull_profile",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_app_edition_2_0_10.AppEdition210LayoutTests.test_every_enterprise_mobile_window_has_viewport_and_scroll_guards",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_hotfix122bf.Hotfix122BFTests.test_release_version_is_122bf",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_hotfix122bp.Hotfix122BPTests.test_existing_smart_reproduction_kept",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_hotfix122bx.Hotfix122BXTests.test_version",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_hotfix122by.Hotfix122BYTests.test_focus_preserved",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_hotfix122by.Hotfix122BYTests.test_version",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_mobile_api10.MobileApi10Tests.test_lookups",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_mobile_api11.MobileApi11Tests.test_weight_api",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_mobile_api8.MobileAPI8Tests.test_parity_guards_preserved",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_mobile_api_v9.MobileApi9Tests.test_backend_pregnancy_guard_preserved",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_mobile_api_v9.MobileApi9Tests.test_compact_actions",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_mobile_api_v9.MobileApi9Tests.test_pregnant_repro_guard_ui",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_mobile_api_v9.MobileApi9Tests.test_scroll_fix_preserved",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_mobile_full_v10.MobileFullV10.test_app_overflow_lock",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_mobile_full_v10.MobileFullV10.test_finance_backend_kept",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_mobile_full_v10.MobileFullV10.test_identity",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_mobile_full_v12.MobileFullV12.test_feed_filters",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_mobile_full_v12.MobileFullV12.test_horizontal_lock",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_photo_delivery.PhotoTests.test_paths_missing_and_legacy_fallback",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_pilot_readiness.ReleaseIdentityTests.test_distribution_metadata_matches_runtime",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_pilot_readiness.ReleaseIdentityTests.test_service_worker_never_caches_business_records",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev3_sold_female_cost_freezes_on_exit_date",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev4_calf_uses_common_cost_engine_and_freezes",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_dev1_tr_tag_and_automatic_calf_rules",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_413_assistant_distinguishes_roughage_share_from_effective_fiber",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_413_small_adg_deficit_is_not_rendered_green",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_414_wheat_dominance_has_quality_penalty",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_416_beef_profile_penalizes_dairy_feed_but_not_beef_feed",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_419_limited_solution_is_only_a_small_wheat_share_deviation",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_500_kg_130_bull_checkpoint_matches_card_requirements",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_heifer_and_castrated_male_use_table_20_1_profile",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_official_pdf_row_parser",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_ration_target_panel_contains_combined_starch_rumen_card",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_scientific_target_panel_uses_minimums_and_adg_capacity",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_app_edition_2_0_10.AppEdition210LayoutTests.test_primary_ration_status_badges_use_current_alignment",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_app_edition_2_0_10.AppEdition210LayoutTests.test_result_dialog_uses_readable_two_column_actions",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_app_edition_2_0_10.AppEdition210LayoutTests.test_stylesheet_is_structurally_balanced",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_hotfix122bg.Hotfix122BGTests.test_card_status_does_not_fall_back_to_stale_positive",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_hotfix122bg.Hotfix122BGTests.test_release_version_is_122bg",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_hotfix122bh.Hotfix122BHTests.test_release_version_is_122bh",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_hotfix122bs.Hotfix122BsTests.test_version",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_hotfix122bv.Hotfix122BVTests.test_version",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_hotfix122bw.Hotfix122BWTests.test_toolbar_css_hides_camera_file_input",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_hotfix122bw.Hotfix122BWTests.test_toolbar_uses_real_grid_not_display_contents",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_hotfix122bw.Hotfix122BWTests.test_version",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_hotfix122bz.Hotfix122BZTests.test_version",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_mobile_api10.MobileApi10Tests.test_build",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_mobile_api11.MobileApi11Tests.test_build",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_mobile_api_v9.MobileApi9Tests.test_build_marker",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_module_performance.ReadScopeTests.test_maintenance_is_uncached_until_explicit_activation",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_photo_delivery.PhotoTests.test_markup_keeps_original_zoom_and_external_images",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_pilot_readiness.ReleaseIdentityTests.test_asset_rewrite_tracks_next_version_without_changing_forms",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_pilot_readiness.ReleaseIdentityTests.test_offline_retry_has_timeout_and_preserves_requested_page",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_dev51_github_workflow_targets_current_version_and_setup",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3921_withdrawal_dates_start_from_last_application",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_dev4_hotfix11_feed_invoice_converts_purchase_unit_to_ration_kg_price",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_dev4_hotfix1_turkish_money_and_finance_type_guards",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix118a_dashboard_greeting_follows_local_hour",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_3923_hotfix122w_feed_search_ignores_punctuation_and_turkish_case",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_413_starch_rounding_buffer_does_not_raise_rumen_risk",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_414_desktop_save_bar_does_not_cover_last_feed_row",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_414_wheat_is_capped_at_thirty_percent_of_ration_dm",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_415_wheat_over_forty_percent_of_grain_is_unsafe",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_416_commercial_feed_kind_is_not_guessed_for_neutral_mix",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_417_beef_feed_selected_closes_dairy_feed_bound",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_417_starch_attention_band_does_not_reject_when_effective_fiber_is_enough",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_417_three_percent_growth_deficit_is_infeasible",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_4192_missing_net_energy_is_derived_from_entered_me",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_4194_blank_age_uses_yearling_dmi_from_250kg",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_4194_displayed_roughage_boundary_is_not_below",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_4196_starch_general_hard_limit_rejects_ration",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_419_total_grain_phase_cap_is_a_hard_save_gate",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_balance_score_treats_reasonable_cp_and_mineral_supply_as_minimums",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_beef_starch_targets_follow_finishing_phase",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_commercial_feed_has_no_invented_percent_cap_but_obeys_label",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_cp_surplus_is_not_a_feasibility_blocker",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_feasibility_uses_diet_specific_predicted_dmi",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_grain_mix_share_is_calculated_on_dry_matter",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_high_starch_and_low_effective_fiber_are_rejected_together",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_hp_and_me_accept_reasonable_surplus_but_not_deficit",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_manual_phase_override_controls_all_solver_limits",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reports_import.ReportImportTests.test_solver_does_not_hide_growth_target_by_overfeeding_dry_matter",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_residence_finance.ResidenceDatesTests.test_archived_duration_stops_at_exit",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_residence_finance.ResidenceDatesTests.test_inconsistent_future_and_unknown_exit_never_invent_duration",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_residence_finance.ResidenceDatesTests.test_missing_and_invalid_dates_do_not_infer_from_birth_or_paddock",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_residence_finance.ResidenceDatesTests.test_purchase_fallback_and_same_day_zero",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_residence_finance.ResidenceDatesTests.test_recorded_entry_wins_over_purchase_and_age",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_text_search.TextSearchTests.test_partial_numbers_words_and_empty_query",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_text_search.TextSearchTests.test_query_text_is_not_sql_or_a_regular_expression",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_text_search.TextSearchTests.test_turkish_case_and_plain_keyboard_match",
+      "seconds": 0.0
+    }
+  ]
+}

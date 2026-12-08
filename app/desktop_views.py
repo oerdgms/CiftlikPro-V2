@@ -12,7 +12,7 @@ import mobile_reference as ref
 
 esc=ref.esc
 MODULES = [
-    ('reports','Besi Performansı','/performance','orange'),('ration','Rasyon','/rations','blue'),('paddocks','Padoklar','/paddocks','blue'),
+    ('reports','Besi Performansı','/performance','orange'),('animals','Görüntülü Analiz','/vision-analysis','green'),('ration','Rasyon','/rations','blue'),('paddocks','Padoklar','/paddocks','blue'),
     ('shield','Sağlık Yönetimi','/health','green'),('heart','Üreme','/reproduction-center','pink'),
     ('finance','Finans','/finance','orange'),('feeds','Yem & Stok','/feeds','blue'),
     ('jobs','Görevler','/?app_view=tasks','green'),('reports','Raporlar','/reports','blue'),
@@ -23,7 +23,24 @@ MODULES = [
 
 def modules_markup(icon):
     tiles=''.join(f'<a href="{url}" class="cp-module-tile"><span class="cp-module-icon cp-module-{tone}">{ref.glyph(kind,icon)}</span><b>{label}</b></a>' for kind,label,url,tone in MODULES)
-    return '<section class="cp-module-directory cp-ref-modules" id="cpModuleDirectory"><header class="cp-shared-head"><div><h1>Modüller</h1><p>Tüm işlemler tek ekranda.</p></div></header><div class="cp-module-grid">'+tiles+'</div></section>'
+    return (
+        '<section class="cp-module-directory cp-ref-modules" id="cpModuleDirectory">'
+        '<header class="cp-shared-head"><div><h1>Modüller</h1><p>Tüm işlemler tek ekranda.</p></div></header>'
+        '<label style="display:flex;justify-content:flex-end;align-items:center;gap:.5rem;margin:0 0 .7rem">'
+        'Sıralama <select id="cpModuleSort"><option value="default">Varsayılan</option>'
+        '<option value="az">A–Z</option></select></label><div class="cp-module-grid">'+tiles+'</div></section>'
+        """<script>(function(){
+        const select=document.getElementById('cpModuleSort'),grid=select.closest('section').querySelector('.cp-module-grid');
+        const original=Array.from(grid.children), collator=new Intl.Collator('tr');
+        const alphabetic=original.slice().sort((a,b)=>collator.compare(a.querySelector('b').textContent,b.querySelector('b').textContent));
+        const key='cp-module-sort';
+        try{if(localStorage.getItem(key)==='az')select.value='az';}catch(e){}
+        function apply(){for(const tile of (select.value==='az'?alphabetic:original))grid.appendChild(tile);}
+        select.addEventListener('change',()=>{apply();try{localStorage.setItem(key,select.value);}catch(e){}});
+        apply();
+        })();</script>"""
+    )
+
 
 
 def summary(ns, username):

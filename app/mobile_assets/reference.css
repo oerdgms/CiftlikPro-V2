@@ -46,7 +46,7 @@
 @layer cp-reference {
 .cp-ref,.cp-ref-menu-backdrop,.cp-ref-menu-toggle,.cp-ref-more{display:none!important}
 @media(max-width:900px){
-html:has(body.cp-reference){--cp-green:#00654f!important;--cp-dark:#005143!important;--cp-ink:#111b31!important;--cp-muted:#677385!important;--cp-bg:#f4f8f7!important;--cp-head:calc(54px + env(safe-area-inset-top))!important;--cp-nav:calc(65px + env(safe-area-inset-bottom))!important;--cp-content-bottom:calc(var(--cp-nav) + 26px)!important;scroll-padding-top:calc(var(--cp-head) + 48px)!important}
+html:has(body.cp-reference){--cp-green:#00654f!important;--cp-dark:#005143!important;--cp-ink:#111b31!important;--cp-muted:#677385!important;--cp-bg:#f4f8f7!important;--cp-head:calc(54px + env(safe-area-inset-top))!important;--cp-nav:calc(65px + var(--cp-safe-bottom))!important;--cp-content-bottom:calc(var(--cp-nav) + 26px)!important;scroll-padding-top:calc(var(--cp-head) + 48px)!important}
 body.cp-reference:not(.cp-login){background:linear-gradient(180deg,#fafbfc 0%,#f2f8f5 100%)!important;color:#111b31!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important}
 body.cp-reference .main{padding:12px 12px var(--cp-content-bottom)!important}
 body.cp-reference a{text-decoration:none!important}
@@ -79,7 +79,7 @@ body.cp-reference.cp-modules-route .cp-ref-menu-toggle,body.cp-reference.cp-task
 body.cp-reference.cp-modules-route .cp-header-back,body.cp-reference.cp-tasks-route .cp-header-back{display:grid!important}
 body.cp-reference.cp-ref-detail-screen .cp-notifications{display:none!important}
 body.cp-reference.cp-ref-detail-screen .cp-ref-more{display:grid!important}
-body.cp-reference .cp-bottom-nav{background:#fff!important;border-top:1px solid #e4eeea!important;box-shadow:0 -2px 14px #0b604407!important;padding:10px 3px calc(6px + env(safe-area-inset-bottom))!important;height:var(--cp-nav)!important}
+body.cp-reference .cp-bottom-nav{background:#fff!important;border-top:1px solid #e4eeea!important;box-shadow:0 -2px 14px #0b604407!important;padding:10px 3px calc(6px + var(--cp-safe-bottom))!important;height:var(--cp-nav)!important}
 body.cp-reference .cp-bottom-nav a{color:#53647b!important;font-size:10px!important;font-weight:500!important;gap:4px!important;padding-top:1px!important;min-height:44px!important}
 body.cp-reference .cp-bottom-nav a.active{color:#00644d!important;font-weight:750!important}
 body.cp-reference .cp-bottom-nav>.cp-nav-plus{width:52px!important;height:52px!important;margin:-7px 0 0!important;background:linear-gradient(135deg,#00725c,#00503f)!important;box-shadow:0 4px 12px #005c4933!important}
@@ -306,9 +306,6 @@ body.cp-reference.cp-route-animal-add .smart-savebar .record-hint{display:none!i
 body.cp-reference.cp-route-animal-add .smart-savebar .btn{display:flex!important;width:100%!important;border-radius:9px!important;min-height:46px!important;color:white!important;background:linear-gradient(100deg,#00725b,#00644d)!important;font-size:16px!important;font-weight:650!important}
 body.cp-reference .cp-ref-entry-kind-select{font-size:11px!important;color:#6f8190!important;display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 10px!important}
 body.cp-reference .cp-ref-entry-kind-select select{width:135px!important;min-height:33px!important;font-size:12px!important;padding:6px 8px!important;margin:0!important;background:white!important}
-body.cp-reference.cp-route-animal-add .cp-bottom-nav{display:none!important}
-body.cp-reference.cp-route-animal-add .smart-savebar{bottom:calc(8px + env(safe-area-inset-bottom))!important}
-body.cp-reference.cp-route-animal-add .main{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 body.cp-reference .cp-ref-accordion .uploadbox input[type=file]{font-size:12px!important;max-width:100%!important;padding:8px!important}
 body.cp-reference .cp-ref-accordion .uploadbox input[type=file]::file-selector-button{border:0!important;background:#e5f0fb!important;color:#2178b2!important;border-radius:6px!important;padding:8px!important;margin-right:6px!important}
 body.cp-reference .cp-ref-delete{margin:15px 0 0!important;border-top:1px solid #f0dddc!important;padding-top:12px!important}

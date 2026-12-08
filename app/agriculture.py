@@ -7,6 +7,7 @@ olusturur.
 
 from datetime import date, datetime
 from html import escape
+from math import isfinite
 
 
 class AgricultureError(ValueError):
@@ -229,6 +230,8 @@ def init_schema(c):
         CREATE INDEX IF NOT EXISTS ix_agri_product_tx ON agri_product_transactions(harvest_lot_id,tx_date);
         """
     )
+    if not any(r[1]=='fuel_liters' for r in c.execute('PRAGMA table_info(agri_finance)')):
+        c.execute('ALTER TABLE agri_finance ADD COLUMN fuel_liters REAL')
 
 
 def input_balance(c, input_id):
@@ -637,12 +640,21 @@ def finance_page(c, q):
     rec=c.execute("SELECT * FROM agri_finance WHERE id=? AND COALESCE(source_type,'')=''",(edit_id,)).fetchone() if edit_id else None
     fields=c.execute("SELECT * FROM agri_fields WHERE active=1 ORDER BY name").fetchall()
     seasons=c.execute("""SELECT s.*,f.name field_name FROM agri_seasons s JOIN agri_fields f ON f.id=s.field_id ORDER BY s.season_year DESC,f.name""").fetchall()
-    rows=c.execute("""SELECT af.*,f.name field_name,s.crop_name,s.season_year FROM agri_finance af LEFT JOIN agri_fields f ON f.id=af.field_id LEFT JOIN agri_seasons s ON s.id=af.season_id ORDER BY af.tx_date DESC,af.id DESC LIMIT 250""").fetchall()
+    start,end,kind,group=((q.get(k) or [''])[0] for k in ('start','end','type','category'))
+    clauses=[];args=[]
+    for column,op,value in [('tx_date','>=',start),('tx_date','<=',end),('tx_type','=',kind),('category','=',group)]:
+        if value:clauses.append(f'af.{column}{op}?');args.append(value)
+    where=(' WHERE '+' AND '.join(clauses)) if clauses else ''
+    categories=[r[0] for r in c.execute("SELECT DISTINCT category FROM agri_finance ORDER BY category COLLATE NOCASE")]
     totals=c.execute("""SELECT
+        COUNT(*) total_count,
         COALESCE(SUM(CASE WHEN tx_type='Gelir' THEN amount ELSE 0 END),0) income,
         COALESCE(SUM(CASE WHEN tx_type='Gider' THEN amount ELSE 0 END),0) expense,
-        COALESCE(SUM(CASE WHEN source_type='internal_transfer' THEN amount ELSE 0 END),0) internal_total
-        FROM agri_finance""").fetchone()
+        COALESCE(SUM(CASE WHEN source_type='internal_transfer' THEN amount ELSE 0 END),0) internal_total,
+        SUM(CASE WHEN category='Yakıt' AND tx_type='Gider' THEN fuel_liters END) liters,
+        COUNT(CASE WHEN category='Yakıt' AND tx_type='Gider' AND fuel_liters IS NULL THEN 1 END) missing_liters
+        FROM agri_finance af"""+where,args).fetchone()
+    rows=c.execute("""SELECT af.*,f.name field_name,s.crop_name,s.season_year FROM agri_finance af LEFT JOIN agri_fields f ON f.id=af.field_id LEFT JOIN agri_seasons s ON s.id=af.season_id"""+where+" ORDER BY af.tx_date DESC,af.id DESC LIMIT 250",args).fetchall()
     inc=float(totals['income'] or 0);exp=float(totals['expense'] or 0);internal_total=float(totals['internal_total'] or 0)
     def finance_action(r):
         if r['source_type']:
@@ -651,17 +663,50 @@ def finance_page(c, q):
             return f'<a class="btn alt" href="{target}{r["source_id"]}">Kaynağa Git</a>' if target and r['source_id'] else '<span class="agri-status">Otomatik</span>'
         return f'<div class="agri-row-actions"><a class="btn alt" href="/agriculture/finance?edit={r["id"]}">Düzenle</a><form method="post" action="/agriculture/finance/delete" onsubmit="return confirm(\'Tarım finans kaydı silinsin mi?\')"><input type="hidden" name="id" value="{r["id"]}"><button class="btn red">Sil</button></form></div>'
     table_rows=''.join(f'<tr><td>{fmt_date(r["tx_date"])}</td><td>{h(r["tx_type"])}</td><td>{h(r["category"])}</td><td>{h(r["description"])}</td><td>{h(r["field_name"]) or "-"}</td><td>{(str(r["season_year"])+" · "+h(r["crop_name"])) if r["season_id"] else "-"}</td><td>{h(r["payment_method"])}</td><td><b>{money(r["amount"])}</b></td><td>{finance_action(r)}</td></tr>' for r in rows)
+    def liters_text(value):
+        return f'{value:.3f}'.rstrip('0').rstrip('.').replace('.',',')+' L'
+    cards=''.join(f"""<article class="agri-finance-item"><div class="agri-card-title"><b>{h(r['category'])} · {h(r['tx_type'])}</b><b>{money(r['amount'])}</b></div>
+        <small>{fmt_date(r['tx_date'])} · {h(r['payment_method']) or '—'}</small>
+        <p>{h(r['description']) or '—'}</p>
+        <p>Tarla: {h(r['field_name']) or '—'} · Sezon: {h(r['season_year']) or '—'} {h(r['crop_name'])}</p>
+        {('<p>Yakıt: '+liters_text(r['fuel_liters'])+'</p>') if r['fuel_liters'] is not None else ''}
+        {finance_action(r)}</article>""" for r in rows)
+    def options(values,selected):
+        return ''.join(f'<option {"selected" if v==selected else ""}>{h(v)}</option>' for v in values)
+    fuel_report=''
+    if totals['liters'] is not None or totals['missing_liters']:
+        fuel_report='<p><b>Kayıtlı yakıt miktarı: '+(liters_text(totals['liters']) if totals['liters'] is not None else '—')+'</b>'
+        if totals['missing_liters']:fuel_report+=f" · {totals['missing_liters']} kayıtta litre bilgisi yok."
+        fuel_report+='</p>'
     def fval(name,default=''):return h(rec[name] if rec and rec[name] is not None else default)
     tx_type=rec['tx_type'] if rec else 'Gider';category=rec['category'] if rec else 'Kira';payment=rec['payment_method'] if rec and rec['payment_method'] else 'Nakit'
     content=f"""
-    <section class="agri-kpis"><div class="agri-kpi"><span>Tarım Geliri</span><b>{money(inc)}</b></div><div class="agri-kpi warn"><span>Tarım Gideri</span><b>{money(exp)}</b></div><div class="agri-kpi"><span>Tarım Defteri Neti</span><b>{money(inc-exp)}</b></div><div class="agri-kpi"><span>Hayvancılığa İç Transfer</span><b>{money(internal_total)}</b><small class="agri-subtle">Kasa hareketi değildir</small></div></section>
+    <style>
+    .agri-finance-cards{{display:none}}
+    @media(max-width:900px){{
+      .agri-finance-table{{display:none!important}}
+      .agri-finance-cards{{display:grid;gap:10px;min-width:0}}
+      .agri-finance-item{{border:1px solid #dbe8df;border-radius:12px;padding:12px;overflow-wrap:anywhere}}
+      .agri-finance-item p{{margin:6px 0}}
+      .agri-finance-filters input,.agri-finance-filters select{{min-width:0;max-width:100%}}
+    }}
+    </style>
     <section class="agri-grid"><div class="card"><div class="agri-card-title"><h2>💰 {'Tarım Finans Kaydını Düzenle' if rec else 'Diğer Tarım Gelir/Gideri'}</h2></div><form method="post" action="/agriculture/finance/save" class="form"><input type="hidden" name="id" value="{fval('id')}">
       <label>Tarih<input type="date" name="tx_date" value="{fval('tx_date',date.today().isoformat())}" required></label><label>Tür<select name="tx_type">{''.join(f'<option {"selected" if tx_type==x else ""}>{x}</option>' for x in ('Gider','Gelir'))}</select></label>
       <label>Kategori<select name="category">{''.join(f'<option {"selected" if category==x else ""}>{x}</option>' for x in ('Kira','Elektrik','Sulama','Yakıt','İşçilik','Bakım / Onarım','Nakliye','Destekleme','Mahsul Satışı','Diğer'))}</select></label><label>Tutar<input type="number" min="0.01" step="0.01" name="amount" value="{fval('amount')}" required></label>
       <label>Tarla<select name="field_id"><option value="">Genel</option>{field_options(fields,rec['field_id'] if rec else None)}</select></label><label>Sezon<select name="season_id"><option value="">Genel</option>{season_options(seasons,rec['season_id'] if rec else None)}</select></label>
-      <label>Ödeme<select name="payment_method">{''.join(f'<option {"selected" if payment==x else ""}>{x}</option>' for x in ('Nakit','Banka','Vadeli','Tahakkuk'))}</select></label><label>Açıklama<input name="description" value="{fval('description')}"></label><div class="full agri-form-actions"><button class="btn">{'Değişiklikleri Kaydet' if rec else 'Tarım Finansına Kaydet'}</button>{'<a class="btn alt" href="/agriculture/finance">İptal</a>' if rec else ''}</div>
+      <label>Yakıt miktarı (L) · isteğe bağlı<input name="fuel_liters" type="number" min="0.001" step="0.001" value="{fval('fuel_liters')}"></label><label>Ödeme<select name="payment_method">{''.join(f'<option {"selected" if payment==x else ""}>{x}</option>' for x in ('Nakit','Banka','Vadeli','Tahakkuk'))}</select></label><label>Açıklama<input name="description" value="{fval('description')}"></label><div class="full agri-form-actions"><button class="btn">{'Değişiklikleri Kaydet' if rec else 'Tarım Finansına Kaydet'}</button>{'<a class="btn alt" href="/agriculture/finance">İptal</a>' if rec else ''}</div>
     </form></div><div class="card"><h2>Ayrı İşletme Kolu</h2><div class="agri-note">Bu kayıtlar mevcut hayvancılık Finans ekranına ve hayvancılık kârına eklenmez. Tarım & Ziraat raporlarında ayrı tutulur.</div><p class="mut">İç transferler yönetimsel gelir/giderdir ve gerçek kasa hareketi değildir.</p></div></section>
-    <div class="card" style="margin-top:10px"><div class="agri-card-title"><h2>Tarım Finans Hareketleri</h2><span class="pill">{len(rows)} kayıt</span></div><div class="agri-table-wrap"><table style="min-width:1200px"><tr><th>Tarih</th><th>Tür</th><th>Kategori</th><th>Açıklama</th><th>Tarla</th><th>Sezon</th><th>Ödeme</th><th>Tutar</th><th>İşlem</th></tr>{table_rows or '<tr><td colspan="9">Tarım finans kaydı yok.</td></tr>'}</table></div></div>
+    <section class="card agri-finance-filters"><h2>Filtreli Tarım Finans Raporu</h2>
+    <form class="form" method="get" action="/agriculture/finance">
+    <label>Başlangıç<input type="date" name="start" value="{h(start)}"></label>
+    <label>Bitiş<input type="date" name="end" value="{h(end)}"></label>
+    <label>Tür<select name="type"><option value="">Tümü</option>{options(('Gider','Gelir'),kind)}</select></label>
+    <label>Kategori<select name="category"><option value="">Tümü</option>{options(categories,group)}</select></label>
+    <div class="full agri-form-actions"><button class="btn">Filtrele</button> <a class="btn alt" href="/agriculture/finance">Temizle</a></div>
+    </form>{fuel_report}</section>
+    <section class="agri-kpis"><div class="agri-kpi"><span>Tarım Geliri</span><b>{money(inc)}</b></div><div class="agri-kpi warn"><span>Tarım Gideri</span><b>{money(exp)}</b></div><div class="agri-kpi"><span>Tarım Defteri Neti</span><b>{money(inc-exp)}</b></div><div class="agri-kpi"><span>Hayvancılığa İç Transfer</span><b>{money(internal_total)}</b><small class="agri-subtle">Kasa hareketi değildir</small></div></section>
+    <div class="card" style="margin-top:10px"><div class="agri-card-title"><h2>Tarım Finans Hareketleri</h2><span class="pill">{totals["total_count"]} kayıt</span></div><div class="agri-finance-cards">{cards or "<p>Filtreye uygun kayıt yok.</p>"}</div><div class="agri-table-wrap agri-finance-table"><table style="min-width:1200px"><tr><th>Tarih</th><th>Tür</th><th>Kategori</th><th>Açıklama</th><th>Tarla</th><th>Sezon</th><th>Ödeme</th><th>Tutar</th><th>İşlem</th></tr>{table_rows or '<tr><td colspan="9">Tarım finans kaydı yok.</td></tr>'}</table></div></div>
     """
     return "Tarım Finans",shell("/agriculture/finance",content)
 
@@ -970,16 +1015,19 @@ def handle_post(c, path, f):
 
     if path=="/agriculture/finance/save":
         rid=as_int(f,'id',0);amount=as_float(f,'amount');tx_type=f.get('tx_type') or 'Gider'
-        if amount<=0 or tx_type not in ('Gelir','Gider'):raise AgricultureError('Finans tutarı ve işlem türü geçersiz.')
+        if not isfinite(amount) or amount<=0 or tx_type not in ('Gelir','Gider'):raise AgricultureError('Finans tutarı ve işlem türü geçersiz.')
         field_id=as_int(f,'field_id',0) or None;season_id=as_int(f,'season_id',0) or None
         if season_id:
             season=_field_and_season(c,season_id);field_id=season['field_id']
         values=(f.get('tx_date') or date.today().isoformat(),tx_type,f.get('category') or 'Diğer',amount,f.get('description') or '',f.get('payment_method') or 'Nakit',field_id,season_id)
+        liters=as_float(f,'fuel_liters') if str(f.get('fuel_liters') or '').strip() else None
+        if liters is not None and (not isfinite(liters) or liters<=0 or values[2]!='Yakıt' or tx_type!='Gider'):
+            raise AgricultureError('Yakıt miktarı yalnızca Yakıt giderine pozitif litre olarak girilebilir.')
         if rid:
             row=c.execute("SELECT id FROM agri_finance WHERE id=? AND COALESCE(source_type,'')=''",(rid,)).fetchone()
             if not row:raise AgricultureError('Otomatik veya bulunamayan kayıt buradan düzenlenemez; kaynak işlemden değiştirilmelidir.')
-            c.execute('UPDATE agri_finance SET tx_date=?,tx_type=?,category=?,amount=?,description=?,payment_method=?,field_id=?,season_id=? WHERE id=?',(*values,rid))
-        else:c.execute("""INSERT INTO agri_finance(tx_date,tx_type,category,amount,description,payment_method,field_id,season_id,created_at) VALUES(?,?,?,?,?,?,?,?,?)""",(*values,created))
+            c.execute('UPDATE agri_finance SET tx_date=?,tx_type=?,category=?,amount=?,description=?,payment_method=?,field_id=?,season_id=?,fuel_liters=? WHERE id=?',(*values,liters,rid))
+        else:c.execute("""INSERT INTO agri_finance(tx_date,tx_type,category,amount,description,payment_method,field_id,season_id,fuel_liters,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)""",(*values,liters,created))
         return '/agriculture/finance','Tarım finans kaydı güncellendi.' if rid else 'Tarım finans kaydı oluşturuldu.','Tarım finans kaydını güncelledi' if rid else 'Tarım finans kaydı oluşturdu',f'{tx_type} · {money(amount)}'
 
     if path=="/agriculture/finance/delete":
