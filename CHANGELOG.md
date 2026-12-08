@@ -1,3 +1,7 @@
+## 2.0.99 — Windows regresyon kontrolü
+
+Doğum ve gebelik döngüsü değişiklikleri için kaynak imzası güncellendi. Diğer koruma imzaları aynı kaldı.
+
 ## 2.0.98 — Tarım Finans raporu ve mobil arama
 
 Tarım Finans hareketleri mobilde kart görünümündedir. Tarih, tür ve kategori filtreleri listeyle birlikte gelir, gider, net ve kayıtlı yakıt litresini günceller. Eski açıklamalar otomatik miktara çevrilmez. Padok arama simgesinin metinle çakışması giderildi.

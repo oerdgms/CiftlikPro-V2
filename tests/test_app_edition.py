@@ -296,6 +296,8 @@ class AppEditionTests(unittest.TestCase):
         # 2.0.90 authorizes only the newborn optional value form and atomic
         # animal-add transfer, covered by test_calf_birth_contribution.
         # 2.0.91 changes only stock reconciliation reads; stock tests pin writes.
+        # 2.0.94–2.0.95 update the birth form and pregnancy cycle handlers.
+        # Calving and lactation regressions cover those intentional changes.
         # 2.0.92 authorizes the GET stock revision gate; stock event tests pin
         # same-day changes, day rollover, rollback and farm separation.
         expected=json.loads((ROOT/'tests'/'enterprise_core_source_snapshot.json').read_text())
