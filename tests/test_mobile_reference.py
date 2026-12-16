@@ -105,7 +105,10 @@ class ReferenceMobileTests(unittest.TestCase):
         with server.db() as c:
             animal=c.execute('select * from animals where id=?',(self.milking,)).fetchone()
             expected=server.animal_financial_summary(c,animal)
-        self.assertIn(server.money(expected['net_profit']),text)
+        self.assertEqual(expected['net_profit'], -45000)
+        self.assertEqual(expected['remaining_net_cost'], 45000)
+        self.assertIn('<h3>Kalan Net Maliyet</h3><b>'+server.money(45000)+'</b>',text)
+        self.assertNotIn('<h3>Net kazanç</h3>',text)
         self.assertIn('data-ref-legacy="growth"',text)
         self.assertIn('data-ref-legacy="operations"',text)
         self.assertIn('/paddocks?app_action=move&amp;subject=animal%3A'+str(self.milking),text)

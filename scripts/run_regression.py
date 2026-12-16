@@ -82,7 +82,13 @@ def main():
         sqlite3.connect = original_connect
         faulthandler.cancel_dump_traceback_later()
     timings = sorted(result.timings, key=lambda row: row['seconds'], reverse=True)
-    report = {'tests': result.testsRun, 'successful': result.wasSuccessful(),
+    problems = []
+    for kind, cases in [('FAIL', result.failures), ('ERROR', result.errors)]:
+        for test, trace in cases:
+            lines = trace.strip().splitlines()
+            detail = next((line for line in lines if line.startswith('AssertionError:')), lines[-1] if lines else '')
+            problems.append({'kind': kind, 'test': test.id(), 'message': detail.split('<!doctype')[0][:240]})
+    report = {'problems': problems, 'tests': result.testsRun, 'successful': result.wasSuccessful(),
               'failures': len(result.failures), 'errors': len(result.errors),
               'skipped': len(result.skipped), 'temporary_connections_tuned': tuned,
               'durable_db': args.durable_db, 'timings': timings}
@@ -91,6 +97,8 @@ def main():
     for row in timings[:20]:
         print(f"{row['seconds']:8.3f}s {row['test']}", flush=True)
     print(f'Temporary SQLite connections tuned: {tuned}', flush=True)
+    for problem in problems:
+        print(f"{problem['kind']}: {problem['test']} — {problem['message']}", flush=True)
     return 0 if result.wasSuccessful() else 1
 
 
