@@ -93,8 +93,8 @@ class Hotfix122CHTests(unittest.TestCase):
         self.assertIn('Gelir<br><b>₺65.000,00</b>', html)
         self.assertIn('Gider<br><b>₺45.000,00</b>', html)
         self.assertIn('Maliyet<br><b>₺4.000,00</b>', html)
-        self.assertIn('Net Kâr/Zarar<br><b>₺16.000,00</b>', html)
-        self.assertIn('Net = gelir + buzağı üretim katkısı − gider − maliyet', html)
+        self.assertIn('Net kazanç</h3><b>₺16.000,00</b>', html)
+        self.assertIn('₺65.000,00 kayıtlı gelir − ₺49.000,00 toplam maliyet', html)
         self.assertIn('<td>Gider</td><td>Hayvan Alımı</td>', html)
 
     def test_version(self):

@@ -196,7 +196,7 @@ def home(ns, username, icon, task_url, *, task_view=False):
         label,count,tone,kind,url = (card[k] for k in ('label','count','tone','kind','url'))
         art = icon('paddocks') if kind!='cow' else cow()
         summary += f'<a class="cp-ref-stat cp-bg-{tone}" href="{esc(url)}"><span>{art}</span><small>{label}</small><b>{count}</b></a>'
-    rows = sorted([*ns['dashboard_export_tasks']('all'),*births], key=lambda row:(row['date'],str(row['subject'])))
+    rows = sorted([*ns['dashboard_export_tasks']('all'),*births], key=lambda row:(row['state']=='review',row['date'],str(row['subject'])))
     rows += completed
     states = {key:sum(row['state']==key for row in rows) for key in ('today','upcoming','overdue')}
     tasks = ''
@@ -423,7 +423,7 @@ def detail_markup(ns, request_url, icon):
     ration = keyvalues([('Aktif Rasyon',feed.get('ration_name') or 'Atanmadı'),('Günlük Yem Maliyeti',money(feed['feed_cost'])),('Ek Yem Maliyeti',money(feed.get('extra_feed_cost',0))),('Atama Başlangıcı',fmt(feed.get('start_date')))])+f'<a class="cp-ref-bar" href="{purl}">Rasyon detayını aç ›</a>'
     since = str(moves[0]['moved_at'])[:10] if moves else a.get('entry_date') or a.get('purchase_date')
     paddock = keyvalues([('Mevcut Padok',pad['name'] if pad else a.get('paddock')),('Padokta Süre',str(max(0,(date.today()-day(since)).days))+' gün' if day(since) else ''),('Son Taşıma',fmt(since))])+f'<a class="cp-ref-bar" href="{purl}">Padok bilgilerini gör ›</a>'
-    finance = '<div class="cp-ref-money-grid">'+keyvalues([('Gelir',money(financial['income'])),('Gider',money(financial['expense']))])+f'<div class="cp-ref-net {"negative" if financial["card_net_profit"]<0 else ""}"><span>Net</span><b>{esc(money(financial["card_net_profit"]))}</b></div>'+keyvalues([('Günlük Maliyet',money(financial['daily'])),('Toplam Maliyet',money(financial['total_cost']))])+'</div><p class="cp-ref-note">Net = gelir + buzağı üretim katkısı − gider − maliyet.</p>'+ns['animal_net_cost_markup'](financial)+ns['calf_birth_contribution_markup'](financial)+'<div data-ref-legacy="finance"></div>'
+    finance = ns['animal_net_cost_markup'](financial)+'<div class="cp-ref-money-grid">'+keyvalues([('Gelir',money(financial['income'])),('Gider',money(financial['expense'])),('Günlük Maliyet',money(financial['daily'])),('Toplam Maliyet',money(financial['total_cost']))])+'</div>'+ns['calf_birth_contribution_markup'](financial)+'<div data-ref-legacy="finance"></div>' 
     frows = '<details class="cp-ref-finance-breakdown"><summary>Maliyet ayrıntıları</summary>'+keyvalues([
         ('Alış / Başlangıç',money(financial['purchase'])),('Sağlık ve diğer giderler',money(financial['other_expense'])),
         ('Rasyon, bakım ve iç üretim',money(financial['operating']))])+'</details>'+finance_records_markup(ns,financial)

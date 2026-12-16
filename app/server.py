@@ -1,3 +1,4 @@
+import pregnancy_plan as pv
 import os, sqlite3, hashlib, secrets, urllib.parse, json, csv, io, shutil, socket, threading, webbrowser, zipfile, tempfile, hmac, time, gc, base64, uuid, smtplib, ssl, random, re, unicodedata, sys
 from text_search import normalize as search_normalize, matches as search_matches
 import ration_recalculation
@@ -782,6 +783,16 @@ def send_reset_email(to_email,full_name,code):
 def reset_code_hash(salt,code):return hashlib.sha256((str(salt)+'|'+str(code)).encode('utf-8')).hexdigest()
 def reset_token_hash(token):return hashlib.sha256(str(token).encode('utf-8')).hexdigest()
 
+def milk_sale_candidates(c):
+    import dairy_management as dairy
+    states=dairy.status_rows(c)
+    animals=c.execute("""select id,tag,nickname,gender,dry_since from animals a
+        where coalesce(status,'Aktif')='Aktif' and gender='Dişi'
+        and not exists(select 1 from animal_losses l where l.animal_id=a.id)
+        order by tag""")
+    return [a for a in animals if dairy.current_status(c,a,states)['status']=='lactating']
+
+
 def finance_request_fingerprint(username,form):
     keys=('tx_date','tx_type','category','amount','description','payment_method','due_date','supplier','invoice_no','animal_id','animal_ids','calf_ids','milk_animal_ids','feed_items_json')
     payload='|'.join(str(form.get(k,'')).strip() for k in keys)
@@ -970,6 +981,7 @@ def init_db():
     BACKUPS.mkdir(exist_ok=True)
     UPLOADS.mkdir(exist_ok=True)
     with db() as c:
+        pv.init(c)
         had_rations_table=bool(c.execute("select 1 from sqlite_master where type='table' and name='rations'").fetchone())
         c.executescript('''
         CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, username TEXT UNIQUE, password TEXT, role TEXT DEFAULT 'admin');
@@ -2038,12 +2050,15 @@ def health_plan_entries(con, horizon_days=None):
         plan_ref=f"{int(r['course_id'])}:{r['planned_date']}:{int(r['dose_no'] or 1)}:{int(r['day_no'] or 1)}:{int(r['application_no'] or 1)}"
         result.append({'date':r['planned_date'],'subject':subject,'task':r['kind'] or 'Tedavi','detail':detail,'source':'course','key':str(key),'course_id':int(r['course_id']),'task_id':(int(r['id']) if r['scope_type'] not in ('paddock','multi') else None),'scope_type':r['scope_type'],'target_count':len(items),'target_tags':', '.join(target_tags),'plan_ref':plan_ref})
     for t in pregnancy_vaccine_tasks(con,horizon_days=30 if horizon_days is None else horizon_days):
-        result.append({'date':t['task_date'],'subject':t['tag'],'task':str(t['month'])+'. Ay Gebelik Aşısı','detail':'Gebelik planından otomatik','source':'pregnancy','key':f"pregnancy:{t['insemination_id']}:{t['month']}"})
+        result.append({'date':t['task_date'],'subject':t['tag'],'task':t['title'],'detail':t['detail'],'review':t['code']=='review','animal_id':t['animal_id'],'source':'pregnancy','key':f"pregnancy:{t['insemination_id']}:{t['code']}"})
     today=date.today()
     if horizon_days is not None: result=[r for r in result if r['date']<=(today+timedelta(days=horizon_days)).isoformat()]
     for r in result:
         try: days=(date.fromisoformat(r['date'])-today).days
         except ValueError: days=9999
+        if r.get('review') and days<=0:
+            r.update(state='review',status='Kontrol bekliyor')
+            continue
         r['state']='overdue' if days<0 else 'today' if days==0 else 'upcoming'
         r['status']=f'{abs(days)} gün gecikti' if days<0 else 'Bugün' if days==0 else f'{days} gün kaldı'
     return sorted(result,key=lambda r:(r['date'],str(r['subject']),r['key']))
@@ -2322,6 +2337,18 @@ def set_latest_pregnancy_result(c, insemination_id, requested_result):
         except Exception:raise ValueError('Tohumlama tarihi geçersiz; önce ayrıntılı kaydı düzenleyin.')
     c.execute('update inseminations set pregnancy_result=?,due_date=? where id=?',(stored,due,rec['id']))
     return rec,stored,due
+
+def record_pregnancy_loss(c, iid, day):
+    day=date.fromisoformat(day)
+    rec=c.execute('select * from inseminations where id=?',(iid,)).fetchone()
+    active=current_pregnancy_record(c,rec['animal_id']) if rec else None
+    if not active or active['id']!=iid:raise ValueError('Aktif gebelik bulunamadı.')
+    if not date.fromisoformat(rec['insemination_date'])<=day<=date.today():raise ValueError('Atık tarihi tohumlamadan önce veya gelecekte olamaz.')
+    changed=c.execute("update inseminations set pregnancy_result='Atık',due_date='' where id=? and pregnancy_result=?",(iid,rec['pregnancy_result'])).rowcount
+    if not changed:raise ValueError('Gebelik durumu değişti.')
+    c.execute('create table if not exists pregnancy_loss_events(insemination_id integer primary key,animal_id integer not null,event_date text not null)')
+    c.execute('insert into pregnancy_loss_events values(?,?,?)',(iid,rec['animal_id'],day.isoformat()))
+
 
 def birth_cycle_error(c, animal_id, birth_date=None):
     """Use existing birth history, including records created before this check."""
@@ -2781,15 +2808,18 @@ def animal_financial_summary(c, rec, source='animal'):
 
 def animal_net_cost_markup(summary):
     surplus = summary['cost_surplus']
-    recovered = ('<p class="mut">Maliyet karşılandı. Maliyet üzerindeki katkı: <b>'+money(surplus)+'</b></p>') if surplus else ''
-    return (f'<div class="costbox cp-net-cost-summary"><h3>Kalan Net Maliyet</h3>'
-            f'<b>{money(summary["remaining_net_cost"])}</b>'
-            '<p class="mut">Toplam maliyet − kayıtlı gelirler − tüm doğumlardan biriken buzağı üretim katkısı. '
-            'Buzağı üretim katkısı kasaya nakit gelir yazılmaz.</p>'+recovered+'</div>')
+    label = 'Net kazanç' if surplus else 'Kalan Net Maliyet'
+    amount = surplus or summary['remaining_net_cost']
+    parts = [money(summary['total_cost'])+' toplam maliyet']
+    if summary['income']: parts.append(money(summary['income'])+' kayıtlı gelir')
+    if summary['birth_contribution']: parts.append(money(summary['birth_contribution'])+' buzağı katkısı')
+    formula = ' − '.join(parts) if not surplus else ' + '.join(parts[1:])+' − '+parts[0]
+    note = '<small>Buzağı üretim katkısı kasaya nakit gelir yazılmaz.</small>' if summary['birth_contribution'] else ''
+    return f'<div class="costbox cp-net-cost-summary"><h3>{label}</h3><b>{money(amount)}</b><p>{formula}</p>{note}</div>' 
 
 
 def render_animal_financial_metrics(summary):
-    return f'''<div class="costbox"><h3>Finans Özeti</h3><div class="quick-metrics"><span class="pill">Gelir<br><b>{money(summary['income'])}</b></span><span class="pill">Gider<br><b>{money(summary['expense'])}</b></span><span class="pill">Maliyet<br><b>{money(summary['operating'])}</b></span><span class="pill">Net Kâr/Zarar<br><b>{money(summary['net_profit'])}</b></span></div><p class="mut">Gider: alış {money(summary['purchase'])} · sağlık ve diğer {money(summary['other_expense'])}. Maliyet: rasyon, bakım ve iç üretim. Net = gelir − gider − maliyet.</p>{animal_net_cost_markup(summary)}</div>'''
+    return f'''<div class="costbox"><h3>Finans Özeti</h3><div class="quick-metrics"><span class="pill">Gelir<br><b>{money(summary['income'])}</b></span><span class="pill">Gider<br><b>{money(summary['expense'])}</b></span><span class="pill">Maliyet<br><b>{money(summary['operating'])}</b></span></div><p class="mut">Gider: alış {money(summary['purchase'])} · sağlık ve diğer {money(summary['other_expense'])}. Maliyet: rasyon, bakım ve iç üretim.</p>{animal_net_cost_markup(summary)}</div>'''
 
 
 def archive_record_matches(rec, query):
@@ -2890,47 +2920,26 @@ def delete_loss_generated_finance(c, loss, tag=''):
         c.execute('delete from finance where id=?',(fid,))
 
 
+def vaccine_control(t):
+    if not t['ready']:
+        return f'<a class="btn alt" href="/reproduction-center?stage=pregnant&amp;vaccine=1&amp;animal={t["animal_id"]}">Planı incele</a>'
+    return f'<form method="post" action="/pregnancy-vaccine/done"><input type="hidden" name="animal_id" value="{t["animal_id"]}"><input type="hidden" name="insemination_id" value="{t["insemination_id"]}"><input type="hidden" name="code" value="{t["code"]}"><button class="btn">Bugün yapıldı</button></form>'
+
+
 def pregnancy_vaccine_tasks(con, animal_id=None, horizon_days=7):
-    # Aktif gebelikler için 7. ve 8. ay aşı görevlerini üretir.
-    params=[]
-    where="a.gender='Dişi' and coalesce(a.status,'Aktif')='Aktif'"
-    if animal_id is not None:
-        where+=' and a.id=?'; params.append(animal_id)
-    rows=con.execute(f'''select i.*,a.tag,a.nickname,a.status
-        from inseminations i join animals a on a.id=i.animal_id
-        where {where}
-        order by i.animal_id,i.insemination_date desc,i.id desc''',params).fetchall()
-    latest_by_animal={}
-    for r in rows:
-        if r['animal_id'] not in latest_by_animal:
-            latest_by_animal[r['animal_id']]=r
-    today=date.today(); horizon=today+timedelta(days=horizon_days)
+    today=date.today()
     tasks=[]
-    for r in latest_by_animal.values():
-        current=current_pregnancy_record(con,r['animal_id'])
-        if current is None or int(current['id'])!=int(r['id']):
-            continue
-        try:
-            insemination_day=date.fromisoformat(r['insemination_date'])
-            due_day=date.fromisoformat(r['due_date']) if r['due_date'] else insemination_day+timedelta(days=280)
-        except Exception:
-            continue
-        if due_day < today:
-            continue
-        for month,offset in ((7,210),(8,240)):
-            task_day=insemination_day+timedelta(days=offset)
-            postponed=con.execute('select postponed_date from pregnancy_vaccine_postponements where insemination_id=? and month=?',(r['id'],month)).fetchone()
-            if postponed and postponed['postponed_date']:
-                try: task_day=date.fromisoformat(postponed['postponed_date'])
-                except Exception: pass
-            if task_day>horizon:
-                continue
-            token=f'GEBELIK_ASI|{r["id"]}|{month}'
-            done=con.execute("select 1 from health where animal_id=? and notes like ? limit 1",(r['animal_id'],token+'%')).fetchone()
-            if done:
-                continue
-            days_left=(task_day-today).days
-            tasks.append({'animal_id':r['animal_id'],'insemination_id':r['id'],'tag':r['tag'],'nickname':r['nickname'],'month':month,'task_date':task_day.isoformat(),'days_left':days_left,'token':token,'overdue':days_left<0,'today':days_left==0})
+    for aid,r in active_pregnancy_records(con).items():
+        if animal_id is not None and int(animal_id)!=aid:continue
+        try:due=date.fromisoformat(r['due_date']) if r['due_date'] else date.fromisoformat(r['insemination_date'])+timedelta(days=280)
+        except (ValueError,TypeError):continue
+        t=pv.task(con,r,due,today)
+        if not t:continue
+        days=(date.fromisoformat(t['task_date'])-today).days
+        if horizon_days is not None and days>horizon_days:continue
+        a=con.execute('select tag,nickname from animals where id=?',(aid,)).fetchone()
+        tasks.append(dict(t,animal_id=aid,insemination_id=r['id'],tag=a['tag'],nickname=a['nickname'],
+                          days_left=days,overdue=days<0,today=days==0))
     return sorted(tasks,key=lambda x:(x['task_date'],x['tag']))
 
 
@@ -8124,8 +8133,9 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
         if path=='/reproduction-settings':
             if not self.require_admin():return
             cfg=reproduction_settings()
+            with db() as c:protocol_fields=pv.settings(c)
             body=f'''<div class="settings-page-head"><h1>🧬 Akıllı Üreme Ayarları</h1><p class="mut">Yaşam döngüsü sınıfları ve otomatik öneriler işletmenizin protokolüne göre ayarlanır.</p></div>
-            <div class="card"><form method="post" action="/reproduction-settings" class="form">
+            <div class="card"><form method="post" action="/reproduction-settings" class="form">{protocol_fields}
             <label>Taze dönem sonu (doğum sonrası gün)<input type="number" min="0" max="90" name="fresh_days" value="{cfg['fresh_days']}" required><span class="camera-note">Varsayılan 30 gün.</span></label>
             <label>Üreme kontrol günü<input type="number" min="1" max="120" name="postpartum_control_day" value="{cfg['postpartum_control_day']}" required><span class="camera-note">Varsayılan 40 gün.</span></label>
             <label>Tohumlamaya hazır başlangıcı (VWP)<input type="number" min="1" max="180" name="vwp_day" value="{cfg['vwp_day']}" required><span class="camera-note">Varsayılan 60 gün; işletme protokolüne göre değiştirilebilir.</span></label>
@@ -8342,8 +8352,8 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
                     label='BUGÜN YAPILMALI'; style='border-left-color:#e27b1f;background:#fff6e8'
                 else:
                     label=f"{t['days_left']} gün kaldı"; style='border-left-color:#e2a21f;background:#fff9e8'
-                return f'<div class="alertitem" style="{style}"><b>💉 {h(t["tag"])} · {t["month"]}. Ay Gebelik Aşısı</b><br><span class="mut">Planlanan: {fmt_date(t["task_date"])} · {label}</span><form method="post" action="/pregnancy-vaccine/done" class="actions" style="margin-top:8px" data-submit-lock="1" data-submit-text="⏳ Yapılıyor…"><input type="hidden" name="animal_id" value="{t["animal_id"]}"><input type="hidden" name="insemination_id" value="{t["insemination_id"]}"><input type="hidden" name="month" value="{t["month"]}"><input type="hidden" name="return_to" value="/"><button class="btn">💉 Aşıyı Yap</button><a class="btn alt" href="/animal?id={t["animal_id"]}">Hayvanı Aç</a></form><form method="post" action="/pregnancy-vaccine/postpone" class="actions" style="margin-top:6px" data-submit-lock="1" data-submit-text="⏳ Erteleniyor…"><input type="hidden" name="animal_id" value="{t["animal_id"]}"><input type="hidden" name="insemination_id" value="{t["insemination_id"]}"><input type="hidden" name="month" value="{t["month"]}"><input type="hidden" name="return_to" value="/"><button class="btn alt">⏰ 1 Gün Ertele</button></form></div>'
-            pregnancy_vaccine_html=''.join(vaccine_task_html(t) for t in pregnancy_vaccines) or '<p class="mut">7 gün içinde 7./8. ay gebelik aşısı görevi yok.</p>'
+                return f'<div class="alertitem" style="{style}"><b>{h(t["tag"])} · {h(t["title"])}</b><br>{h(t["detail"])}<br>{vaccine_control(t)}</div>'
+            pregnancy_vaccine_html=''.join(vaccine_task_html(t) for t in pregnancy_vaccines) or '<p class="mut">7 gün içinde gebelik aşısı görevi yok.</p>'
             dash_cards={
                 'active_total':f'<a class="card stat metric green summary-link" href="/all-animals"><span class="metric-icon">🐄</span><span class="metric-title">Toplam Aktif Hayvan</span><b>{active_total}</b><small>Tüm hayvanları aç →</small></a>',
                 'female':f'<a class="card stat metric green summary-link" href="/all-animals?kind=female"><span class="metric-icon">🐮</span><span class="metric-title">Dişi Hayvan</span><b>{animals}</b><small>Listeyi aç →</small></a>',
@@ -8426,7 +8436,7 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
             for r in payment_due_rows:
                 days=(date.fromisoformat(r['due_date'])-date.today()).days
                 dashboard_entries.append({'date':r['due_date'],'subject':r['supplier'] or r['category'] or 'Vadeli ödeme','task':'Vadeli ödeme','detail':money(r['amount']),'state':'overdue' if days<0 else 'today' if days==0 else 'upcoming','status':f'{abs(days)} gün gecikti' if days<0 else 'Bugün' if days==0 else f'{days} gün kaldı','source':'finance','finance_id':int(r['id'])})
-            dashboard_entries.sort(key=lambda r:(r['date'],str(r['subject'])))
+            dashboard_entries.sort(key=lambda r:(r['state']=='review',r['date'],str(r['subject'])))
             overdue_task_count=sum(r['state']=='overdue' for r in dashboard_entries)
             today_tasks=[]
             for r in dashboard_entries:
@@ -8435,6 +8445,8 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
                     link=f"/finance/edit?id={int(r['finance_id'])}#payment-status" if r.get('finance_id') else '/finance'
                 elif r.get('source')=='synchronization':
                     link=r['url']
+                elif r.get('review'):
+                    link='/reproduction-center?stage=pregnant&vaccine=1&animal='+str(r['animal_id'])
                 elif r.get('course_id'):
                     link='/health?'+urllib.parse.urlencode({'filter':r['state'],'plan':r['course_id'],'task':r.get('plan_ref','')})
                 else:
@@ -9361,7 +9373,7 @@ document.querySelectorAll('.milk-row').forEach(r=>{{
             <section class="animal-card-panel active" data-animal-panel="general"><section class="v117-kpis"><div class="card v117-kpi"><span class="ico">⚖️</span><div><span>Canlı Ağırlık</span><b>{(str(latest_weight)+' kg') if latest_weight is not None else '—'}</b></div><em class="v117-chip">Son</em></div><div class="card v117-kpi"><span class="ico">🐄</span><div><span>Gebelik</span><b>{pregnancy_month if a['gender']=='Dişi' else '—'}</b></div><em class="v117-chip">{h(preg)}</em></div><div class="card v117-kpi"><span class="ico">₺</span><div><span>Günlük Maliyet</span><b>{money(daily_cost)}</b></div><em class="v117-chip">Günlük</em></div><div class="card v117-kpi"><span class="ico">▣</span><div><span>Toplam Maliyet</span><b>{money(current_cost)}</b></div><em class="v117-chip">Anlık</em></div></section><div class="animal-360-grid">{overview_preg}<div class="card animal-360-card"><div class="v117-panel-head"><h2>✚ Son Sağlık İşlemleri</h2><button class="btn alt" onclick="showAnimalPanel('health')">Tümünü Gör</button></div><div class="v117-panel-body">{overview_health}</div></div><div class="card animal-360-card animal-360-timeline"><div class="v117-panel-head"><h2>↶ Hayvan Geçmişi</h2></div><div class="v117-panel-body">{overview_timeline}</div></div><div class="card animal-360-card mini-weight-chart"><div class="v117-panel-head"><h2>▥ Kilo Değişimi</h2><button class="btn alt" onclick="showAnimalPanel('growth')">Detay</button></div><div class="v117-panel-body">{overview_chart or '<div class="workspace-empty">Grafik için tartım verisi gerekli.</div>'}</div></div><div class="card animal-360-card"><div class="v117-panel-head"><h2>₺ Finans Özeti</h2><button class="btn alt" onclick="showAnimalPanel('finance')">Detay</button></div><div class="v117-panel-body"><div class="quick-metrics"><span class="pill">Gelir<br><b>{money(total_income)}</b></span><span class="pill">Gider<br><b>{money(total_cost)}</b></span><span class="pill">Net<br><b>{money(net_value)}</b></span></div></div></div></div><div class="card animal-360-fast"><b>⚡ Hızlı İşlemler</b><button class="btn" onclick="showAnimalPanel('growth')">⚖ Tartım Ekle</button><button class="btn alt" onclick="showAnimalPanel('health')">＋ Sağlık Kaydı</button><a class="btn alt" href="/inseminations?animal={aid}">💉 Tohumlama</a><button class="btn alt" onclick="showAnimalPanel('finance')">₺ Finans İşlemi</button><button class="btn alt" onclick="showAnimalPanel('photos')">▧ Fotoğraf Ekle</button></div></section>
             {reproduction_panel}<section class="animal-card-panel" data-animal-panel="growth"><div class="panel-grid">{weight_panel}{milk_panel}{estimate_panel}</div></section>
             <section class="animal-card-panel" data-animal-panel="health"><div class="card"><div class="filter-title"><div><h2>Sağlık Geçmişi</h2><p class="mut">Aşı, ilaç ve uygulamalar</p></div><a class="btn" href="/health">Sağlık Merkezine Git</a></div><div class="panel-table-wrap"><table><tr><th>Tarih</th><th>Tür</th><th>İşlem</th><th>Maliyet</th></tr>{htr}</table></div></div></section>
-            <section class="animal-card-panel" data-animal-panel="finance"><div class="card"><h2>Hayvana Bağlı Finans Hareketleri</h2><div class="quick-metrics"><span class="pill">Gelir<br><b>{money(total_income)}</b></span><span class="pill">Gider<br><b>{money(finance_expense_total)}</b></span><span class="pill">Maliyet<br><b>{money(accumulated_cost)}</b></span><span class="pill">Net Kâr/Zarar<br><b>{money(net_value)}</b></span></div><p class="mut">Gider kırılımı: alış {money(purchase_cost)} · sağlık ve diğer bağlı giderler {money(other_cost)}. Maliyet, işletmeye girişten çıkış tarihine kadar rasyon + bakımdır. Net = gelir + buzağı üretim katkısı − gider − maliyet; alış finans satırı ikinci kez eklenmez.</p>{animal_net_cost_markup(financial)}{calf_birth_contribution_markup(financial)}<div class="panel-table-wrap"><table><tr><th>Tarih</th><th>Tür</th><th>Kategori</th><th>Açıklama</th><th>Tutar</th></tr>{ftr}</table></div></div></section>
+            <section class="animal-card-panel" data-animal-panel="finance"><div class="card"><h2>Hayvana Bağlı Finans Hareketleri</h2><div class="quick-metrics"><span class="pill">Gelir<br><b>{money(total_income)}</b></span><span class="pill">Gider<br><b>{money(finance_expense_total)}</b></span><span class="pill">Maliyet<br><b>{money(accumulated_cost)}</b></span></div><p class="mut">Gider kırılımı: alış {money(purchase_cost)} · sağlık ve diğer bağlı giderler {money(other_cost)}. Maliyet, işletmeye girişten çıkış tarihine kadar rasyon + bakımdır.</p>{animal_net_cost_markup(financial)}{calf_birth_contribution_markup(financial)}<div class="panel-table-wrap"><table><tr><th>Tarih</th><th>Tür</th><th>Kategori</th><th>Açıklama</th><th>Tutar</th></tr>{ftr}</table></div></div></section>
             <section class="animal-card-panel" data-animal-panel="photos"><div class="card"><h2>Fotoğraf Galerisi</h2><form method="post" action="/animal/photo" enctype="multipart/form-data" class="uploadbox" data-smart-photo-form="1"><input type="hidden" name="animal_id" value="{aid}"><label>Fotoğraf seç veya telefondan çek<input type="file" name="photo_file" accept="image/*" required></label><input name="caption" placeholder="Açıklama (isteğe bağlı)"><button class="btn">Fotoğrafı Yükle</button></form><div class="gallery" style="margin-top:14px">{gallery}</div></div></section>
             <section class="animal-card-panel" data-animal-panel="history">{sale_box}{loss_box or '<div class="card"><p class="gender-note">Bu hayvan aktif sürüde olmadığı için yeni satış veya zayiat işlemi açılamaz.</p></div>'}</section>
             <script>(function(){{const tabs=[...document.querySelectorAll('[data-animal-tab]')],panels=[...document.querySelectorAll('[data-animal-panel]')];window.showAnimalPanel=function(name){{tabs.forEach(x=>x.classList.toggle('active',x.dataset.animalTab===name));panels.forEach(x=>x.classList.toggle('active',x.dataset.animalPanel===name));const active=panels.find(x=>x.dataset.animalPanel===name);if(active)active.scrollIntoView({{behavior:'smooth',block:'start'}})}};tabs.forEach(x=>x.addEventListener('click',()=>showAnimalPanel(x.dataset.animalTab)));if(location.hash==='#animalSale'||location.hash==='#animalLoss')showAnimalPanel('history');else if(location.hash==='#growth')showAnimalPanel('growth');}})();</script>'''
@@ -9503,6 +9515,13 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
             with db() as c:
                 positive_ids={aid for aid,r in latest_insem.items() if is_pregnant_value(r['pregnancy_result']) and current_pregnancy_record(c,aid) is not None}
                 smart_states={int(r['id']):smart_reproduction_state(c,int(r['id']),today,current_pregnancy_record(c,int(r['id']))) for r in females}
+                after_birth={}
+                for aid,state in smart_states.items():
+                    bd=state.get('birth_date')
+                    latest=latest_insem.get(aid)
+                    if not bd or (latest and latest['insemination_date']>=bd and latest['pregnancy_result']!='Doğum'):continue
+                    count=c.execute('select count(distinct estrus_date) from estrus_records where animal_id=? and estrus_date>? and estrus_date<=?',(aid,bd,today.isoformat())).fetchone()[0]
+                    after_birth[aid]=count
             smart_counts={code:sum(1 for state in smart_states.values() if state.get('code')==code) for code in ('fresh','postpartum_control','ready','dry_due','dry','closeup','birth_alert')}
             estrus_stage=[]
             with db() as c:
@@ -9540,13 +9559,34 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
             reprocess_count=max(0,len(empty_stage)-unprocessed_count)
             all_stage_ids.update(r['animal_id'] for r in empty_stage)
             all_stage_count=len(all_stage_ids)
-            def repro_card(r,meta,badge,action,selected=False,unprocessed=False):
+            def repro_card(r,meta,badge,action,selected=False,unprocessed=False,due_days=None):
                 photo=(f'''<img src="{h(r['photo_url'])}" alt="{h(r['tag'])} fotoğrafı" loading="lazy">''' if str(r['photo_url'] or '').strip() else '<span aria-hidden="true">🐄</span>')
                 life=smart_states.get(int(r['animal_id']),{})
                 life_code=life.get('code','open'); life_label=life.get('label',''); next_action=life.get('next_action','')
                 life_line=(f'''<div class="repro-smart-line"><span class="repro-smart-badge">{h(life.get('badge','◎'))} {h(life_label)}</span><span>{h(next_action)}</span></div>''' if life_label and next_action else '')
+                aid=int(r['animal_id'])
+                if aid in after_birth:
+                    n=after_birth[aid]
+                    badge='Doğum sonrası'
+                    life_line=''
+                    meta=('İlk kızgınlık bekleniyor' if not n else '1. kızgınlık kaydedildi · 2. kızgınlık bekleniyor' if n==1 else f'{n}. kızgınlık kaydedildi')
+                    event,label=('heat','Kızgınlık Kaydet') if n<2 else ('inseminated','Tohumlama Kaydet')
+                    action=f'<a class="btn" data-cp-state-url href="/animal-events?source=animal&amp;id={aid}&amp;event={event}">{label}</a>'
+                due_class='' 
+                if due_days is not None:
+                    due_class='due-late' if due_days<0 else 'due-near' if due_days<=7 else 'due-normal'
+                    badge=(f'{-due_days} gün geçti' if due_days<0 else 'Bugün' if due_days==0 else f'{due_days} gün kaldı') if due_days!=999 else 'Tarih yok'
+                    if life_code=='birth_alert' or due_days<=7:
+                        meta+=' · '+('Tarih geçti' if due_days<0 else 'Doğum bekleniyor' if due_days==0 else 'Doğum çok yakın')
+                        life_line=''
+                if due_days is not None and 'Doğum bekleniyor' not in meta:meta='Doğum bekleniyor · '+meta
+                meta_html=h(meta)
+                if due_days is not None:
+                    date_label,_,warning=meta.rpartition(' · ') if ' · ' in meta and not meta.endswith(fmt_date(r['due_date'])) else (meta,'','')
+                    meta_html='<span class="cp-due-date">'+h(date_label)+'</span>'
+                    if warning:meta_html+=' · <strong class="cp-due-warning">'+h(warning)+'</strong>'
                 search_blob=(str(r['tag'] or '')+' '+str(r['nickname'] or '')+' '+str(r['paddock'] or '')+' '+str(life_label)+' '+str(next_action)).lower()
-                return f'''<article class="repro-card {'selected' if selected else ''}" data-repro-unprocessed="{1 if unprocessed else 0}" data-repro-life="{h(life_code)}" data-repro-search="{h(search_blob)}" data-repro-paddock="{h(str(r['paddock'] or ''))}"><div class="repro-card-top"><a class="repro-photo" href="/reproduction-center?animal={r['animal_id']}">{photo}</a><div class="repro-card-identity"><a href="/reproduction-center?animal={r['animal_id']}"><strong>♀ {h(r['tag'])}<br>{h(r['nickname']) or 'İsimsiz'}</strong></a><small>{h(r['paddock']) or 'Padok yok'} · {h(r['breed']) or 'Irk yok'}</small></div><span class="v117-chip">{h(badge)}</span></div><div class="repro-card-meta"><span class="mut">{h(meta)}</span><a class="btn alt repro-select" href="/reproduction-center?animal={r['animal_id']}">Seç</a></div>{life_line}<div class="actions repro-card-action">{action}</div></article>'''
+                return f'''<article class="repro-card {'selected' if selected else ''}" data-due-tone="{due_class}" data-repro-unprocessed="{1 if unprocessed else 0}" data-repro-life="{h(life_code)}" data-repro-search="{h(search_blob)}" data-repro-paddock="{h(str(r['paddock'] or ''))}"><div class="repro-card-top"><a class="repro-photo" href="/animal?id={r['animal_id']}#reproduction" aria-label="Hayvan kartını aç">{photo}</a><div class="repro-card-identity"><a href="/animal?id={r['animal_id']}#reproduction"><strong>♀ {h(r['tag'])}<br>{h(r['nickname']) or 'İsimsiz'}</strong></a><small>{h(r['paddock']) or 'Padok yok'} · {h(r['breed']) or 'Irk yok'}</small></div><span class="v117-chip">{h(badge)}</span></div><div class="repro-card-meta"><span class="mut">{meta_html}</span><a class="btn alt repro-select" href="/reproduction-center?animal={r['animal_id']}">Seç</a></div>{life_line}<div class="actions repro-card-action">{action}</div></article>'''
             estrus_cards=[]
             for center,r,cycle in estrus_stage:
                 active=cycle['start']<=today<=cycle['end'];meta=f"En olası {fmt_date(center.isoformat())}"
@@ -9557,6 +9597,11 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
                 return f'''<button type="button" class="btn repro-status-open" data-insemination-id="{r['id']}" data-animal-id="{r['animal_id']}" data-tag="{h(r['tag'])}" data-name="{h(r['nickname'])}" data-current="{current}">{h(label)}</button>'''
             insem_cards=[repro_card(r,f"{fmt_date(r['insemination_date'])} · {days} gün",f"{r['attempt']}. deneme",quick_result_button(r,'Sonuç Gir'),str(r['animal_id'])==selected_id) for days,r in inseminated_stage]
             control_cards=[repro_card(r,f"Tohumlamadan sonra {days} gün",'Kontrol zamanı',quick_result_button(r,'Kontrol Sonucu'),str(r['animal_id'])==selected_id) for days,r in control_stage]
+            def birth_link(r):
+                return f'<a class="btn cp-birth-main" data-cp-state-url href="/animal-events?source=animal&amp;id={int(r["animal_id"])}&amp;event=birth">Doğum Ekle</a>'
+            with db() as c:
+                vaccine_editors={r['id']:pv.editor(c,r) for _,r in pregnant_stage}
+            pregnancy_actions={}
             pregnant_cards=[]
             for days,r in pregnant_stage:
                 life=smart_states.get(int(r['animal_id']),{})
@@ -9566,7 +9611,12 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
                     extra=f'''<form method="post" action="/reproduction/dry" data-submit-lock="1" data-submit-text="⏳ Kaydediliyor…"><input type="hidden" name="animal_id" value="{r['animal_id']}"><input type="hidden" name="dry_date" value="{today.isoformat()}"><input type="hidden" name="return_to" value="{h(return_to)}"><button class="btn">🌾 Kuruya Çıkar</button></form>'''
                 elif life.get('code') in ('dry','closeup','birth_alert'):
                     extra=f'''<form method="post" action="/reproduction/dry-cancel" onsubmit="return confirm('Kuru durumu geri alınsın mı?')"><input type="hidden" name="animal_id" value="{r['animal_id']}"><input type="hidden" name="return_to" value="{h(return_to)}"><button class="btn alt">↩ Kuru Durumunu Geri Al</button></form>'''
-                pregnant_cards.append(repro_card(r,f"Tahmini doğum {fmt_date(r['due_date'])}",f"{max(0,days)} gün kaldı",quick_result_button(r)+extra,str(r['animal_id'])==selected_id))
+                loss=f"""<details class="cp-loss"><summary>Gebelik kaybı bildir</summary><form method="post" action="/reproduction-status" onsubmit="return confirm('Bu gebelik atık olarak kapatılsın mı?')"><input type="hidden" name="id" value="{r['id']}"><input type="hidden" name="return_to" value="{h(return_to)}"><input type="hidden" name="pregnancy_result" value="Atık"><label>Atık tarihi <input required type="date" name="loss_date" value="{today}" max="{today}" min="{h(r['insemination_date'])}"></label><button class="btn alt">Gebelik Kaybı (Atık) Kaydet</button></form></details>"""
+                extra=('<button type="button" class="cp-dry-toggle" aria-label="Diğer işlemler" aria-expanded="false" '
+                       """onclick="var f=this.nextElementSibling; f.hidden=!f.hidden; if(f.hidden) f.querySelectorAll('details').forEach(d=>d.open=false); this.setAttribute('aria-expanded',String(!f.hidden))">⋯</button>"""
+                       + '<div class="cp-extra-actions" hidden>'+extra+vaccine_editors[r['id']]+loss+'</div>')
+                pregnancy_actions[int(r['animal_id'])]=birth_link(r)+extra
+                pregnant_cards.append(repro_card(r,f"Tahmini doğum {fmt_date(r['due_date'])}",f"{max(0,days)} gün kaldı",pregnancy_actions[int(r["animal_id"])],str(r['animal_id'])==selected_id,due_days=days))
             negative_cards=[repro_card(r,f"Son kontrol {fmt_date(r['insemination_date'])}",'Gebe Değil',quick_result_button(r),str(r['animal_id'])==selected_id) for days,r in negative_stage]
             uncertain_cards=[repro_card(r,f"Tohumlamadan sonra {days} gün",'Şüpheli / Belirsiz',quick_result_button(r,'Kontrol Sonucu'),str(r['animal_id'])==selected_id) for days,r in uncertain_stage]
             empty_cards=[]
@@ -9576,7 +9626,7 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
                 meta='Kızgınlık veya tohumlama kaydı yok; gebelik durumu doğrulanmadı.' if never else 'Aktif gebelik / tohumlama takibi yok; yeni işlem bekliyor.'
                 action=f'''<a class="btn" href="/animal?id={aid}">Kayıt Aç</a>'''
                 empty_cards.append(repro_card(r,meta,label,action,str(aid)==selected_id,never))
-            birth_cards=[repro_card(r,f"Tahmini doğum {fmt_date(r['due_date'])}",f"{max(0,days)} gün",f'''<a class="btn" href="/animal-add">Doğum Kaydet</a>''',str(r['animal_id'])==selected_id) for days,r in birth_stage]
+            birth_cards=[repro_card(r,f"Tahmini doğum {fmt_date(r['due_date'])}",f"{max(0,days)} gün",pregnancy_actions[int(r["animal_id"])],str(r['animal_id'])==selected_id,due_days=days) for days,r in birth_stage]
             if not selected_id:
                 candidates=[x[1]['animal_id'] for x in estrus_stage]+[x[1]['animal_id'] for x in inseminated_stage]+[x[1]['animal_id'] for x in control_stage]+[x[1]['animal_id'] for x in pregnant_stage]+[x[1]['animal_id'] for x in negative_stage]+[x[1]['animal_id'] for x in birth_stage]
                 candidates += [x[1]['animal_id'] for x in uncertain_stage]+[r['animal_id'] for r in empty_stage]
@@ -9639,6 +9689,12 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
               statusDialog?.querySelector('.repro-status-close')?.addEventListener('click',closeStatus);statusDialog?.querySelector('.repro-status-cancel')?.addEventListener('click',closeStatus);statusDialog?.addEventListener('click',event=>{{if(event.target===statusDialog)closeStatus()}});
               search.addEventListener('input',run);if(paddock)paddock.addEventListener('change',run);window.addEventListener('resize',()=>{{const nowMobile=mobile();if(nowMobile!==wasMobile){{wasMobile=nowMobile;applyAccordion(true)}}run()}});applyAccordion(true);run();document.querySelector('.repro-board-compact')?.classList.add('repro-ready');
             }})();</script>'''
+            if q.get('vaccine')==['1']:
+                for _,rec in pregnant_stage:
+                    if str(rec['animal_id'])==selected_id:
+                        panel=vaccine_editors[rec['id']].replace('<details ','<details open ',1)
+                        body=f'<section class="card"><h2>{h(rec["tag"])}</h2>{panel}</section>'+body
+                        break
             return self.send_html(page('Üreme Merkezi',body,'/reproduction-center',u,msg))
         if path=='/estrus':
             today=date.today()
@@ -10039,8 +10095,8 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
                 task_cards.append(f'''<div class="health-plan-card" data-health-date="{h(r['next_date'])}" data-health-status="{due_scope(r['next_date'])}" data-health-search="{h((str(tag)+' '+str(r['kind'] or '')+' '+str(r['product'] or '')))}"><div class="health-plan-main"><div><b>🐄 {h(tag)}</b><div class="health-plan-product">{h(r['product'])}</div><div class="mut">Eski plan · {fmt_date(r['next_date'])}</div></div><span class="health-due">{badge}</span></div><div class="health-plan-action">{action}</div></div>''')
             pregnancy_cards=[]
             for t in pregnancy_health_tasks:
-                badge=due_badge(t['task_date'])
-                pregnancy_cards.append(f'''<div class="health-plan-card" data-health-date="{h(t['task_date'])}" data-health-status="{due_scope(t['task_date'])}" data-health-search="{h((str(t['tag'])+' '+str(t['month'])+'. Ay Gebelik Aşısı Gebelik planından otomatik'))}" style="border-left:5px solid #c8392b"><div class="health-plan-main"><div><b>💉 🐄 {h(t['tag'])}</b><div class="health-plan-product">{t['month']}. Ay Gebelik Aşısı</div><div class="mut">Gebelik planından otomatik · {fmt_date(t['task_date'])}</div></div><span class="health-due">{badge}</span></div><div class="health-plan-action"><form method="post" action="/pregnancy-vaccine/done" data-submit-lock="1" data-submit-text="⏳ Yapılıyor…"><input type="hidden" name="animal_id" value="{t['animal_id']}"><input type="hidden" name="insemination_id" value="{t['insemination_id']}"><input type="hidden" name="month" value="{t['month']}"><input type="hidden" name="return_to" value="/health"><button class="btn">💉 Aşıyı Yap</button></form><div class="health-plan-controls"><a class="btn alt" href="/animal?id={t['animal_id']}">Hayvanı Aç</a><form method="post" action="/pregnancy-vaccine/postpone" data-submit-lock="1" data-submit-text="⏳ Erteleniyor…"><input type="hidden" name="animal_id" value="{t['animal_id']}"><input type="hidden" name="insemination_id" value="{t['insemination_id']}"><input type="hidden" name="month" value="{t['month']}"><input type="hidden" name="return_to" value="/health"><button class="btn alt">⏰ 1 Gün Ertele</button></form></div></div></div>''')
+                badge='Kontrol bekliyor' if t['code']=='review' else due_badge(t['task_date'])
+                pregnancy_cards.append(f'<div class="health-plan-card" data-health-date="{t["task_date"]}" data-health-status="{due_scope(t["task_date"])}" data-health-search="{h(t["tag"]+" "+t["title"])}"><b>{h(t["tag"])} · {h(t["title"])}</b><div>{h(t["detail"])} · {badge}</div>{vaccine_control(t)}</div>')
             all_plan_cards=sorted(pregnancy_cards+task_cards,key=lambda card:re.search(r'data-health-date="([^"]+)"',card).group(1))
             planned_html=''.join(all_plan_cards) or '<p class="mut">Planlanmış sağlık işlemi yok.</p>'
             body=f'''<style>.health-mode-box{{background:#f7fbf8;border:1px solid #d7eadc;border-radius:16px;padding:14px 16px}}.health-plan-list{{display:grid;gap:10px}}.health-plan-card{{border:1px solid #dfe9e2;border-radius:15px;padding:14px;background:#fff}}.health-plan-main{{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}}.health-plan-product{{font-weight:800;margin:5px 0}}.health-due{{white-space:nowrap;font-weight:800}}.health-plan-action{{margin-top:12px}}.health-plan-action>form{{margin:0}}.health-plan-controls{{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}}.health-plan-controls form{{margin:0}}.health-plan-controls .btn{{padding:8px 11px}}.health-multi-box{{border:1px solid #d7e4da;border-radius:14px;padding:12px;background:#f8fbf9}}.health-multi-search-row{{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}}.health-multi-results{{position:absolute;left:0;right:0;top:100%;z-index:35;background:#fff;border:1px solid #d7e4da;border-radius:12px;max-height:240px;overflow:auto;box-shadow:0 12px 28px #173b2822}}.health-multi-selected{{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}}.health-multi-chip{{display:inline-flex;align-items:center;gap:7px;padding:7px 9px;border-radius:999px;background:#eaf5ed;border:1px solid #cfe4d5;font-weight:700}}.health-multi-chip button{{border:0;background:transparent;color:#a52d27;font-size:18px;line-height:1;cursor:pointer}}@media(max-width:700px){{.health-plan-main{{display:block}}.health-due{{display:inline-block;margin-top:8px}}.health-plan-action>form>.btn{{width:100%}}.health-plan-controls{{display:grid;grid-template-columns:1fr 1fr}}.health-plan-controls .btn{{width:100%;text-align:center}}.health-group summary{{align-items:flex-start;flex-direction:column}}}}</style><h1>Sağlık</h1>
@@ -10144,7 +10200,7 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
                 calves=c.execute("""select id,tag,nickname,gender from calves where promoted_animal_id is null
                     and coalesce(status,'Aktif')='Aktif' and not exists(select 1 from animal_losses l where l.calf_id=calves.id) order by tag""").fetchall()
                 purchase_linked_ids={int(r['animal_id']) for r in c.execute("select distinct animal_id from finance where category='Hayvan Alımı' and animal_id is not null").fetchall()}
-                milk_females=[a for a in animals if str(a['gender'] or '')=='Dişi']
+                milk_females=milk_sale_candidates(c)
                 categories=c.execute("select distinct category from finance where coalesce(category,'')<>'' order by category").fetchall()
                 finance_feeds=c.execute("select id,name from feed_catalog where active=1 order by name").fetchall()
                 internal_cost_total=float(c.execute('select coalesce(sum(amount),0) total from calf_internal_costs where cost_date between ? and ?',(start,end)).fetchone()['total'] or 0)
@@ -10177,7 +10233,7 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
             opts=''.join(f'<option value="{a["id"]}">{h(a["tag"])} - {h(a["nickname"])}</option>' for a in animals)
             bulk_cards=''.join(f'''<label class="bulk-row" data-search="{h((str(a["tag"])+" "+str(a["nickname"] or "")).lower())}"><input type="checkbox" class="bulk-check" value="{a["id"]}" onchange="syncBulkSelection()"><span class="tag">🐄 {h(a["tag"])}</span><span class="nick">{h(a["nickname"]) or "Takma ad yok"}</span></label>''' for a in animals)
             calf_sale_cards=''.join(f'''<label class="bulk-row calf-sale-row" data-search="{h((str(a["tag"])+" "+str(a["nickname"] or "")).lower())}"><input type="checkbox" class="calf-sale-check" value="{a["id"]}" onchange="syncCalfSaleSelection()"><span class="tag">🐮 {h(a["tag"])}</span><span class="nick">{h(a["nickname"]) or "Takma ad yok"} · {h(a["gender"])}</span></label>''' for a in calves) or '<div class="workspace-empty">Satışa uygun aktif buzağı bulunmuyor.</div>'
-            milk_cards=''.join(f'''<label class="bulk-row milk-row" data-search="{h((str(a["tag"])+" "+str(a["nickname"] or "")).lower())}"><input type="checkbox" class="milk-check" value="{a["id"]}" onchange="syncMilkSelection()"><span class="tag">🥛 {h(a["tag"])}</span><span class="nick">{h(a["nickname"]) or "Takma ad yok"}</span></label>''' for a in milk_females)
+            milk_cards=''.join(f'''<label class="bulk-row milk-row" data-search="{h((str(a["tag"])+" "+str(a["nickname"] or "")).lower())}"><input type="checkbox" class="milk-check" value="{a["id"]}" onchange="syncMilkSelection()"><span class="tag">🥛 {h(a["tag"])}</span><span class="nick">{h(a["nickname"]) or "Takma ad yok"}</span></label>''' for a in milk_females) or '<div class="workspace-empty">Aktif sağmal hayvan bulunmuyor.</div>'
             category_opts=''.join(f'<option value="{h(r["category"])}" {"selected" if category==r["category"] else ""}>{h(r["category"])}</option>' for r in categories)
             finance_feed_opts=''.join(f'<option value="{r["id"]}">{h(r["name"])}</option>' for r in finance_feeds)
             def finance_due_cell(r):
@@ -10236,7 +10292,7 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
 <input type="hidden" name="animal_ids" id="bulkAnimalIds" value="">
 	<div class="full bulk-animal-box" id="bulkAnimalBox"><div class="bulk-picker"><div class="bulk-picker-head"><div><h3 style="margin:0">🐄 İlgili Hayvanlar</h3><div class="mut">İlgili hayvanları seçin.</div></div><input class="bulk-search" id="bulkSearch" placeholder="Küpe veya takma ad ara…" oninput="filterBulkAnimals()"></div><div class="bulk-list" id="bulkList">{bulk_cards}</div><div class="bulk-summary"><span class="pill">Seçilen <b id="bulkCount">0</b> hayvan</span><span class="pill"><span id="bulkShareLabel">Hayvan Başı Gelir</span> <b id="bulkShare">₺0,00</b></span><button type="button" class="btn alt" onclick="clearBulkAnimals()">Seçimi Temizle</button></div><div class="bulk-selected-preview" id="bulkSelectedPreview">Henüz hayvan seçilmedi.</div></div></div>
 	<input type="hidden" name="calf_ids" id="calfSaleIds" value=""><div class="full bulk-animal-box" id="calfSaleBox" style="display:none"><div class="bulk-picker"><div class="bulk-picker-head"><div><h3 style="margin:0">🐮 Satılacak Buzağılar <span class="pill">{len(calves)} kayıt</span></h3><div class="mut">Yalnız aktif ve yetişkin karta aktarılmamış buzağılar gösterilir.</div></div><input class="bulk-search" id="calfSaleSearch" placeholder="Buzağı küpesi veya takma ad ara…" oninput="filterCalfSaleAnimals()"></div><div class="bulk-list" id="calfSaleList">{calf_sale_cards}</div><div class="bulk-summary"><span class="pill">Seçilen <b id="calfSaleCount">0</b> buzağı</span><span class="pill">Buzağı Başı Gelir <b id="calfSaleShare">₺0,00</b></span><button type="button" class="btn alt" onclick="clearCalfSaleAnimals()">Seçimi Temizle</button></div><div class="bulk-selected-preview" id="calfSalePreview">Henüz buzağı seçilmedi.</div></div></div>
-	<input type="hidden" name="milk_animal_ids" id="milkAnimalIds" value=""><div class="full bulk-animal-box" id="milkAnimalBox" style="display:none"><div class="bulk-picker"><div class="bulk-picker-head"><div><h3 style="margin:0">🥛 Süt Gelirine Dahil Dişi Hayvanlar</h3><div class="mut">Yalnızca aktif dişi hayvanlar gösterilir. Toplam süt geliri bölünmez; seçilen hayvanlar kayda ilişkilendirilir.</div></div><input class="bulk-search" id="milkSearch" placeholder="Dişi küpe veya takma ad ara…" oninput="filterMilkAnimals()"></div><div class="bulk-list" id="milkList">{milk_cards}</div><div class="bulk-summary"><span class="pill">Seçilen <b id="milkCount">0</b> dişi</span><span class="pill">Toplam gelir <b id="milkTotal">₺0,00</b></span><button type="button" class="btn alt" onclick="clearMilkAnimals()">Seçimi Temizle</button></div><div class="bulk-selected-preview" id="milkSelectedPreview">Henüz dişi hayvan seçilmedi.</div></div></div>
+	<input type="hidden" name="milk_animal_ids" id="milkAnimalIds" value=""><div class="full bulk-animal-box" id="milkAnimalBox" style="display:none"><div class="bulk-picker"><div class="bulk-picker-head"><div><h3 style="margin:0">🥛 Süt Satışına Dahil Sağmal Hayvanlar</h3><div class="mut">Yalnızca sağmal durumdaki aktif hayvanlar gösterilir. Toplam süt geliri bölünmez; seçilen hayvanlar kayda ilişkilendirilir.</div></div><input class="bulk-search" id="milkSearch" placeholder="Küpe veya takma ad ara…" oninput="filterMilkAnimals()"></div><div class="bulk-list" id="milkList">{milk_cards}</div><div class="bulk-summary"><span class="pill">Seçilen <b id="milkCount">0</b> sağmal</span><span class="pill">Toplam gelir <b id="milkTotal">₺0,00</b></span><button type="button" class="btn alt" onclick="clearMilkAnimals()">Seçimi Temizle</button></div><div class="bulk-selected-preview" id="milkSelectedPreview">Henüz sağmal hayvan seçilmedi.</div></div></div>
 <label class="full">Açıklama<input name="description"></label>
 <div class="full" id="statusWarning" style="display:none;padding:12px;border-radius:10px;background:#fff3cd;color:#664d03"><b>Uyarı:</b> Seçilen hayvanlar işlem türüne göre aktif sürüden çıkarılır; geçmiş bilgileri silinmez. Toplam tutar seçilen hayvan sayısına göre otomatik dağıtılır.</div>
 <div class="full finance-savebar"><button type="submit" class="btn" id="financeSubmitBtn">💾 Finans Kaydını Kaydet</button><span class="mut" id="financeSaveHint"></span></div></form></div></div></aside><div class="card finance-filter-card" id="financeRecords" style="margin-top:14px"><div class="finance-filter-title"><div><h2>🔎 Finans Filtreleri</h2><span class="mut">Tarih, işlem türü ve kategoriye göre kayıtları daraltın.</span></div><span class="filter-count-pill">{len(rows)} kayıt</span></div><form method="get" class="finance-toolbar finance-toolbar-modern"><label><span>📅 Başlangıç</span><input type="date" name="start" value="{h(start)}"></label><label><span>📅 Bitiş</span><input type="date" name="end" value="{h(end)}"></label><label><span>↕️ Tür</span><select name="type"><option value="">Gelir + Gider</option><option {'selected' if typ=='Gelir' else ''}>Gelir</option><option {'selected' if typ=='Gider' else ''}>Gider</option></select></label><label><span>🏷️ Kategori</span><select name="category"><option value="">Tüm Kategoriler</option>{category_opts}</select></label><div class="finance-filter-actions"><button class="btn blue">🔎 Filtrele</button><a class="btn alt" href="/finance">↺ Temizle</a><a class="btn export-btn" href="/finance/export?start={urllib.parse.quote(start)}&end={urllib.parse.quote(end)}&type={urllib.parse.quote(typ)}&category={urllib.parse.quote(category)}">⬇ CSV</a></div></form><div class="finance-table-wrap"><table class="finance-table"><tr><th>Tarih</th><th>Tür</th><th>Kategori</th><th>Açıklama</th><th>Hayvan</th><th>Durum</th><th>Ödeme</th><th>Vade</th><th>Tutar</th><th>İşlem</th></tr>{trs}</table></div></div>'''
@@ -10321,7 +10377,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFeedInvoicePrev
               document.getElementById('milkAnimalIds').value=checks.map(x=>x.value).join(',');document.getElementById('milkCount').textContent=checks.length;
               document.getElementById('milkTotal').textContent=formatTRY(parseMoneyInput(document.getElementById('financeAmount').value));
               const labels=checks.slice(0,8).map(x=>x.closest('.milk-row').querySelector('.tag').textContent.trim());
-              document.getElementById('milkSelectedPreview').textContent=checks.length?labels.join(' · ')+(checks.length>8?' · +'+(checks.length-8)+' diğer':''):'Henüz dişi hayvan seçilmedi.';
+              document.getElementById('milkSelectedPreview').textContent=checks.length?labels.join(' · ')+(checks.length>8?' · +'+(checks.length-8)+' diğer':''):'Henüz sağmal hayvan seçilmedi.';
               if(isMilkFinance())document.getElementById('financeSaveHint').textContent=checks.length+' dişi hayvan süt gelirine ilişkilendirilecek';
             }}
             function syncCalfSaleSelection(){{
@@ -10383,7 +10439,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFeedInvoicePrev
               }}
               if(isMilkFinance() && document.querySelectorAll('.milk-check:checked').length===0){{
                 e.preventDefault();
-                alert('Süt satışı için en az bir aktif dişi hayvan seçmelisiniz.');
+                alert('Süt satışı için en az bir aktif sağmal hayvan seçmelisiniz.');
                 return false;
               }}
               if(isCalfSaleFinance() && document.querySelectorAll('.calf-sale-check:checked').length===0){{
@@ -11692,6 +11748,12 @@ setTimeout(()=>setFinanceDrawer(false),0);
                 return self.redirect('/reproduction-settings','Yakın doğum eşiği kuruya çıkarma eşiğinden büyük olamaz.')
             if vals['birth_alert_days_before_due']>vals['closeup_days_before_due']:
                 return self.redirect('/reproduction-settings','Doğum alarmı yakın doğum eşiğinden büyük olamaz.')
+            if 'pv' in f:
+                try:
+                    with db() as c:
+                        c.execute('BEGIN IMMEDIATE')
+                        pv.save(c,f,active_pregnancy_records(c))
+                except ValueError:return self.redirect('/reproduction-settings','Aşı protokolü geçersiz. Ürün adı ve gün aralığını kontrol edin.')
             for key,value in vals.items():setting_set('repro_'+key,value)
             audit(username,'Akıllı üreme ayarlarını güncelledi',', '.join(f'{k}={v}' for k,v in vals.items()),self.client_ip())
             return self.redirect('/reproduction-settings','Akıllı üreme ayarları kaydedildi.')
@@ -12684,6 +12746,11 @@ setTimeout(()=>setFinanceDrawer(false),0);
                         return_to='/reproduction-center'
                     try:iid=int(f.get('id') or 0)
                     except Exception:return self.redirect(return_to,'Gebelik sonucu kaydı geçersiz.')
+                    if f.get('pregnancy_result')=='Atık':
+                        try:record_pregnancy_loss(c,iid,f.get('loss_date',''))
+                        except ValueError as exc:return self.redirect(return_to,str(exc))
+                        c.execute('insert into audit_log(username,action,detail,created_at,ip_address) values(?,?,?,?,?)',(username,'Gebelik kaybı kaydedildi',f'Tohumlama #{iid}',datetime.now().isoformat(),self.client_ip()))
+                        return self.redirect(return_to,'Gebelik kaybı kaydedildi.')
                     try:
                         rec,stored,due=set_latest_pregnancy_result(c,iid,(f.get('pregnancy_result') or '').strip())
                     except ValueError as exc:
@@ -12722,42 +12789,28 @@ setTimeout(()=>setFinanceDrawer(false),0);
                         if row['attempt']!=idx:c.execute('update inseminations set attempt=? where id=?',(idx,row['id']))
                     audit(username,'Tohumlama kaydı silindi',f'{rec["tag"]} · {rec["attempt"]}. deneme',self.client_ip())
                     return self.redirect('/inseminations?animal='+str(rec['animal_id']),'Tohumlama kaydı silindi ve deneme sırası yeniden düzenlendi.')
-                if path=='/pregnancy-vaccine/postpone':
+                if path in ('/pregnancy-vaccine/history','/pregnancy-vaccine/done','/pregnancy-vaccine/postpone'):
                     try:
-                        aid=int(f['animal_id']);ins_id=int(f['insemination_id']);month=int(f['month'])
-                    except Exception:return self.redirect(f.get('return_to') or '/','Gebelik aşı görevi geçersiz.')
-                    if month not in (7,8):return self.redirect(f.get('return_to') or '/','Geçersiz gebelik aşı görevi.')
-                    ins=c.execute("select i.*,a.tag from inseminations i join animals a on a.id=i.animal_id where i.id=? and i.animal_id=?",(ins_id,aid)).fetchone()
-                    if not ins or not is_pregnant_value(ins['pregnancy_result']):return self.redirect(f.get('return_to') or '/','Gebelik kaydı bulunamadı veya aktif değil.')
-                    current=c.execute('select postponed_date from pregnancy_vaccine_postponements where insemination_id=? and month=?',(ins_id,month)).fetchone()
-                    if current and current['postponed_date']:
-                        try:base=date.fromisoformat(current['postponed_date'])
-                        except Exception:base=date.today()
-                    else:
-                        try:base=date.fromisoformat(ins['insemination_date'])+timedelta(days=210 if month==7 else 240)
-                        except Exception:base=date.today()
-                    new_day=max(base,date.today())+timedelta(days=1)
-                    c.execute('''insert into pregnancy_vaccine_postponements(insemination_id,month,postponed_date,updated_at,updated_by) values(?,?,?,?,?)
-                        on conflict(insemination_id,month) do update set postponed_date=excluded.postponed_date,updated_at=excluded.updated_at,updated_by=excluded.updated_by''',(ins_id,month,new_day.isoformat(),datetime.now().isoformat(timespec='seconds'),username))
-                    audit(username,'Gebelik aşısı ertelendi',f'{ins["tag"]} · {month}. ay · {new_day.isoformat()}',self.client_ip())
-                    return self.redirect(f.get('return_to') or '/',f'{ins["tag"]} · {month}. ay gebelik aşısı {fmt_date(new_day.isoformat())} tarihine ertelendi.')
-                if path=='/pregnancy-vaccine/done':
-                    aid=int(f['animal_id']); ins_id=int(f['insemination_id']); month=int(f['month'])
-                    if month not in (7,8):return self.redirect('/','Geçersiz gebelik aşı görevi.')
-                    ins=c.execute("select i.*,a.tag from inseminations i join animals a on a.id=i.animal_id where i.id=? and i.animal_id=?",(ins_id,aid)).fetchone()
-                    if not ins or not is_pregnant_value(ins['pregnancy_result']):return self.redirect('/','Gebelik kaydı bulunamadı veya aktif değil.')
-                    token=f'GEBELIK_ASI|{ins_id}|{month}'
-                    c.execute('delete from pregnancy_vaccine_postponements where insemination_id=? and month=?',(ins_id,month))
-                    if not claim_completion_once(c,f'pregnancy-vaccine:{ins_id}:{month}'):
-                        return self.redirect(f.get('return_to') or '/',f'{ins["tag"]} · {month}. ay gebelik aşısı daha önce tamamlanmış; ikinci kayıt engellendi.')
-                    existing=c.execute("select id from health where animal_id=? and notes like ? limit 1",(aid,token+'%')).fetchone()
-                    if not existing:
-                        product=f'{month}. Ay Gebelik Aşısı'
-                        notes=token+' | Dashboard gebelik aşı alarmından tamamlandı.'
-                        c.execute('insert into health(animal_id,kind,product,applied_date,next_date,cost,notes) values(?,?,?,?,?,?,?)',(aid,'Aşı',product,date.today().isoformat(),'',0,notes))
-                        audit(username,'Gebelik aşısı yapıldı',f'{ins["tag"]} · {month}. ay',self.client_ip())
-                    target=f.get('return_to') or ('/animal?id='+str(aid))
-                    return self.redirect(target,f'{ins["tag"]} · {month}. ay gebelik aşısı sağlık geçmişine kaydedildi.')
+                        aid=int(f.get('animal_id',''));iid=int(f.get('insemination_id',''))
+                        if not c.in_transaction:c.execute('BEGIN IMMEDIATE')
+                        rec=active_pregnancy_records(c).get(aid)
+                        if not rec or rec['id']!=iid:raise ValueError
+                        if path.endswith('/history'):
+                            pv.history(c,rec,f)
+                            c.commit()
+                            audit(username,'Gebelik aşı planı doğrulandı',str(iid)+' '+f.get('history',''),self.client_ip())
+                            if f.get('history') in ('recorded','undo'):
+                                return self.redirect('/health?filter=review','İki uygulama Kolibin RC Neo olarak doğrulandı.' if f['history']=='recorded' else 'Ürün onayı geri alındı.')
+                            return self.redirect('/reproduction-center?stage=pregnant&animal='+str(aid),'Aşı planı kaydedildi.')
+                        task=next(iter(pregnancy_vaccine_tasks(c,aid,370)),None)
+                        if not task or not task['ready'] or task['code']!=f.get('code') or not path.endswith('/done'):raise ValueError
+                        notes=f"PV2|{iid}|{task['code']}"
+                        c.execute('insert into health(animal_id,kind,product,applied_date,next_date,cost,notes) values(?,?,?,?,?,?,?)',(aid,'Aşı',task['title'],date.today().isoformat(),'',0,notes))
+                        c.commit()
+                        audit(username,'Gebelik aşısı yapıldı',task['tag']+' · '+task['title'],self.client_ip())
+                        return self.redirect(f.get('return_to') or '/health','Aşı sağlık geçmişine kaydedildi.')
+                    except (ValueError,TypeError):
+                        return self.redirect('/reproduction-center?stage=pregnant','Aktif gebeliği, ürün seçimini ve uygulama tarihini kontrol edin. Kayıt yapılmadı.')
                 if path=='/health-edit':
                     hid=int(f.get('id') or 0)
                     old=c.execute('select * from health where id=?',(hid,)).fetchone()
@@ -13143,10 +13196,10 @@ setTimeout(()=>setFinanceDrawer(false),0);
                             try:aid=int(x)
                             except:continue
                             if aid not in animal_ids:animal_ids.append(aid)
-                        if not animal_ids:return self.redirect('/finance','Süt satışı için en az bir aktif dişi hayvan seçilmelidir.')
-                        placeholders=','.join('?' for _ in animal_ids);selected=c.execute(f"select id,tag,gender,status from animals where id in ({placeholders})",animal_ids).fetchall()
-                        if len(selected)!=len(animal_ids):return self.redirect('/finance','Seçilen dişi hayvanlardan biri bulunamadı.')
-                        if any(str(r['gender'] or '')!='Dişi' or str(r['status'] or 'Aktif')!='Aktif' for r in selected):return self.redirect('/finance','Süt satışına yalnız aktif dişi hayvanlar bağlanabilir. Sayfayı yenileyin.')
+                        if not animal_ids:return self.redirect('/finance','Süt satışı için en az bir aktif sağmal hayvan seçilmelidir.')
+                        eligible={a['id']:a for a in milk_sale_candidates(c)}
+                        if any(aid not in eligible for aid in animal_ids):return self.redirect('/finance','Seçilen hayvanlardan biri artık aktif sağmal değil. Listeyi yenileyin.')
+                        selected=[eligible[aid] for aid in animal_ids]
                         fingerprint=finance_request_fingerprint(username,f)
                         if not claim_request_once(c,fingerprint,15):
                             return self.redirect('/finance','⚠️ Aynı finans kaydı ikinci kez gönderildi; mükerrer kayıt engellendi.')

@@ -36,10 +36,10 @@ def empty(title,description='',button=''):
 
 
 def status_badge(state):
-    return '<span class="hc-badge hc-badge-'+state+'">'+{'today':'Bugün','overdue':'Gecikti','upcoming':'Planlandı','done':'Yapıldı'}[state]+'</span>'
+    return '<span class="hc-badge hc-badge-'+state+'">'+{'review':'Kontrol bekliyor','today':'Bugün','overdue':'Gecikti','upcoming':'Planlandı','done':'Yapıldı'}[state]+'</span>'
 
 
-def batch_cards(ns,rows,visible):
+def batch_cards(ns,rows,visible,token,query):
     visible_refs={r.get('batch_ref') for r in visible if r.get('batch_ready')}
     groups={}
     for row in rows:
@@ -52,12 +52,14 @@ def batch_cards(ns,rows,visible):
         payload[ref]={'title':row['title'],'detail':row['detail'],'date':ns['fmt_date'](row['date']),
             'members':[{'id':r['id'],'tag':r['subject'],'detail':r.get('nickname') or r.get('paddock') or 'Padoksuz',
                 'paddock':r.get('paddock') or 'Padoksuz','search':r['search'],'cost':r['cost_cents']} for r in members]}
-        cards+=f'''<article class="hc-batch-card"><span class="hc-icon hc-green">{hc.icon('check')}</span><div><b>{esc(row['title'])}</b><small>{len(members)} hayvan · {esc(row['detail'])} · {esc(ns['fmt_date'](row['date']))}</small></div><button class="hc-primary" type="button" data-hc-batch="{esc(ref)}">Toplu Yapıldı</button></article>'''
+        expanded=' open' if value(query,'task') or value(query,'focus') else ''
+        individual=task_items(ns,members,token,query)
+        cards+=f'''<article class="hc-batch-card"><span class="hc-icon hc-green">{hc.icon('check')}</span><div><b>{esc(row['title'])}</b><small>{len(members)} hayvan · {esc(row['detail'])} · {esc(ns['fmt_date'](row['date']))}</small></div><button class="hc-primary" type="button" data-hc-batch="{esc(ref)}">{len(members)} hayvan için yapıldı</button><details class="hc-members"{expanded}><summary>{len(members)} hayvanı göster</summary>{individual}</details></article>'''
     data=json.dumps(payload,ensure_ascii=False).replace('<','\\u003c')
-    return '<section class="hc-batch-cards" aria-label="Toplu uygulama">'+cards+'</section><script type="application/json" id="hcBatchData">'+data+'</script>' if cards else ''
+    return ('<section class="hc-batch-cards" aria-label="Toplu uygulama">'+cards+'</section><script type="application/json" id="hcBatchData">'+data+'</script>' if cards else ''),set(payload)
 
 
-def task_rows(ns,rows,token,query,all_rows=None):
+def task_items(ns,rows,token,query):
     content=''
     for r in rows:
         category=r['category'];label,ico,tone=hc.CATEGORIES[category]
@@ -71,7 +73,8 @@ def task_rows(ns,rows,token,query,all_rows=None):
             control='<form class="hc-inline" method="post" action="/health/plan-done">'+hidden('source_id',r['id'])+hidden('return_to',link(query))+'<button class="hc-done" type="submit">Bugün yapıldı</button></form>'
             menu='<a class="hc-small-link" href="'+esc(r['edit_url'])+'">Düzenle</a>'
         else:
-            control='<form class="hc-inline" method="post" action="/pregnancy-vaccine/done">'+hidden('animal_id',r['animal_id'])+hidden('insemination_id',r['id'])+hidden('month',r['month'])+hidden('return_to',link(query))+'<button class="hc-done" type="submit">Bugün yapıldı</button></form>';menu=''
+            control='<form class="hc-inline" method="post" action="/pregnancy-vaccine/done">'+hidden('animal_id',r['animal_id'])+hidden('insemination_id',r['id'])+hidden('code',r['code'])+hidden('return_to',link(query))+'<button class="hc-done" type="submit">Bugün yapıldı</button></form>';menu=''
+            if not r.get('ready'):control='<a class="hc-done" href="'+esc(r['url'])+'">Planı incele</a>'
         route = 'animal' if r.get('animal_id') else 'calf'
         ident = r.get('animal_id') or r.get('calf_id')
         subject = f'<a class="cp-task-animal" href="/{route}?id={int(ident)}">{esc(r["subject"])}</a>' if ident else esc(r['subject'])
@@ -79,7 +82,13 @@ def task_rows(ns,rows,token,query,all_rows=None):
           <div class="hc-task-main"><span class="hc-icon hc-{tone}">{hc.icon(ico)}</span><div><b>{esc(r['title'])}</b><small>{esc(label)} · {esc(r['detail'])}</small></div></div>
           <div class="hc-task-subject"><b>{subject}</b><small>{esc(r.get('nickname') or r.get('paddock') or 'Padoksuz')}</small></div>
           <div class="hc-task-date">{esc(date_text)}</div><div class="hc-task-status">{status_badge(r['state'])}</div><div class="hc-task-actions">{control}{menu}</div></article>'''
-    return batch_cards(ns,rows if all_rows is None else all_rows,rows)+'<div class="hc-task-head"><span>İşlem</span><span>Hayvan / Grup</span><span>Tarih</span><span>Durum</span><span>İşlem</span></div><div class="hc-task-list">'+content+'</div>' if rows else empty('Bu görünümde planlı işlem yok.','Yeni bir sağlık işlemi ekleyebilir veya filtreleri değiştirebilirsin.')
+    return content
+
+def task_rows(ns,rows,token,query,all_rows=None):
+    groups,refs=batch_cards(ns,rows if all_rows is None else all_rows,rows,token,query)
+    content=task_items(ns,[r for r in rows if not (r.get('batch_ready') and r.get('batch_ref') in refs and r['date']<=hc.today().isoformat())],token,query)
+    if groups and not content:return groups
+    return groups+'<div class="hc-task-head"><span>İşlem</span><span>Hayvan / Grup</span><span>Tarih</span><span>Durum</span><span>İşlem</span></div><div class="hc-task-list">'+content+'</div>' if rows else empty('Bu görünümde planlı işlem yok.','Yeni bir sağlık işlemi ekleyebilir veya filtreleri değiştirebilirsin.')
 
 
 def history_rows(ns,rows,token,query):
@@ -268,7 +277,7 @@ def markup(ns,c,query,token):
     query=dict(query);query['category']=[category]
     data=hc.workspace_data(ns,c);term=hc.norm(value(query,'search'));filt=value(query,'filter','all');tab=value(query,'tab','planned');view=value(query,'view','agenda')
     if filt=='history':tab='done'
-    if filt not in ('all','today','overdue','upcoming','history'):filt='all'
+    if filt not in ('all','today','overdue','upcoming','history','review'):filt='all'
     scoped=[r for r in data['pending'] if category in ('general',r['category']) and (not term or hc.search_matches(term,r['search']))]
     focused_plan=value(query,'plan') if category!='sync' else ''
     if focused_plan:
@@ -302,7 +311,7 @@ def markup(ns,c,query,token):
         if category=='treatment' and view!='calendar':content+=cases_markup(ns,data,token,query)
         history=[r for r in data['history'] if category in ('general',r['category']) and (not term or hc.search_matches(term,r['search']))]
         tabs='<nav class="hc-tabs" aria-label="Sağlık kayıt türü">'+''.join(f'<a class="{"active" if tab==key else ""}" href="{esc(link(query,tab=key,filter="all"))}">{label} <b>{len(history) if key=="done" else len(scoped)}</b></a>' for key,label in [('planned','Planlananlar'),('done','Yapılanlar')])+'</nav>'
-        timefilters='<nav class="hc-time-filters">'+''.join(f'<a class="{"active" if filt==key else ""}" href="{esc(link(query,filter=key,tab="planned"))}">{label}</a>' for key,label in [('all','Tümü'),('today','Bugün'),('overdue','Geciken'),('upcoming','Yaklaşan')])+'</nav>' if tab!='done' else ''
+        timefilters='<nav class="hc-time-filters">'+''.join(f'<a class="{"active" if filt==key else ""}" href="{esc(link(query,filter=key,tab="planned"))}">{label}</a>' for key,label in [('all','Tümü'),('today','Bugün'),('overdue','Geciken'),('upcoming','Yaklaşan'),('review','Kontrol')])+'</nav>' if tab!='done' else ''
         export_query=urlencode({'category':category,'tab':tab,'filter':filt,'search':value(query,'search')})
         output='<details class="hc-more hc-output"><summary aria-label="Çıktı seçenekleri">···</summary><div><a target="_blank" rel="noopener" href="/health-center/print?'+esc(export_query)+'">Yazdır</a><a href="/health-center/report.pdf?'+esc(export_query)+'">PDF indir</a></div></details>'
         toolbar=f'''<header class="hc-section-head"><h2>{'Sağlık Takvimi' if view=='calendar' else 'Sağlık İşlemleri'}</h2><div class="hc-view-switch"><a class="{'active' if view!='calendar' else ''}" href="{esc(link(query,view='agenda'))}">Liste</a><a class="{'active' if view=='calendar' else ''}" href="{esc(link(query,view='calendar'))}">Takvim</a></div>{output}</header>
@@ -310,8 +319,16 @@ def markup(ns,c,query,token):
         if view=='calendar':listing=calendar_markup(ns,data,query,token)
         else:
             filtered=history if tab=='done' else [r for r in scoped if filt=='all' or (r['state']==filt and (filt!='upcoming' or r['date']<=(hc.today()+timedelta(days=30)).isoformat()))]
-            page=hc.integer(value(query,'page','1'),'Sayfa',1,100000);pages=max(1,(len(filtered)+24)//25);page=min(page,pages)
-            rows=filtered[(page-1)*25:page*25]
+            entries=filtered
+            if tab!='done':
+                entries=[];seen=set()
+                for row in filtered:
+                    ref=row.get('batch_ref') if row.get('batch_ready') and row['date']<=hc.today().isoformat() else None
+                    if ref and ref in seen:continue
+                    if ref:seen.add(ref)
+                    entries.append(row)
+            page=hc.integer(value(query,'page','1'),'Sayfa',1,100000);pages=max(1,(len(entries)+24)//25);page=min(page,pages)
+            rows=entries[(page-1)*25:page*25]
             listing=tabs+timefilters+(history_rows(ns,rows,token,query) if tab=='done' else task_rows(ns,rows,token,query,all_rows=filtered))
             if pages>1:listing+='<nav class="hc-pagination">'+(f'<a href="{esc(link(query,page=page-1))}">‹ Önceki</a>' if page>1 else '<span></span>')+f'<span>{page} / {pages} · {len(filtered)} kayıt</span>'+(f'<a href="{esc(link(query,page=page+1))}">Sonraki ›</a>' if page<pages else '<span></span>')+'</nav>'
         content+='<section class="hc-panel hc-agenda">'+toolbar+listing+'</section>'

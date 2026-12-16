@@ -6,3 +6,7 @@
 .cp-pwa-entry{margin:12px 0;width:100%}.cp-ref-menu>.cp-pwa-entry{width:calc(100% - 32px);margin:10px 16px}
 .cp-pwa-entry{text-decoration:none;text-align:center;box-sizing:border-box}
 .cp-install-page{margin:0;padding:20px;background:#f3f8f5;color:#203c2d;font:16px/1.6 system-ui}.cp-install-guide{max-width:520px;margin:20px auto;background:white;border-radius:20px;padding:24px;box-sizing:border-box}.cp-install-guide h1{font-size:24px}
+#cpUpdateNotice:not([hidden]){position:fixed;top:calc(65px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99999;background:#07553b;color:white;border:none;border-radius:14px;padding:12px;width:min(90vw,380px);font-weight:700}
+#cpPwaDialog details{margin:15px 0}
+#cpPwaDialog small{display:block;overflow-wrap:anywhere}
+#cpPwaDialog #cpConnection{font-weight:700;color:#18563b}

@@ -169,8 +169,12 @@ class UnifiedHealthTests(unittest.TestCase):
         payload=json.loads(re.search(r'<script type="application/json" id="hcBatchData">(.*?)</script>',page,re.S)[1])
         self.assertEqual(len(payload),1)
         self.assertEqual(len(next(iter(payload.values()))['members']),67)
-        self.assertEqual(page.count('<article class="hc-task"'),25)
-        self.assertIn('Toplu Yapıldı',page)
+        group_html=page.split('<details class="hc-members"',1)[1].split('</article></details></article>',1)[0]
+        self.assertEqual(group_html.count('<article class="hc-task"'),67)
+        ids=re.findall(r'<article class="hc-task" id="([^"]+)',page)
+        self.assertEqual(len(ids),len(set(ids)))
+        self.assertIn('67 hayvan için yapıldı',page)
+        self.assertIn('67 hayvanı göster',page)
         self.assertNotIn('<Deneme>',page)
 
     def test_all_categories_and_mixed_subject_types(self):

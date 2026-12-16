@@ -44,7 +44,7 @@ class ReproductionMobileTests(unittest.TestCase):
             self.assertIn('data-mobile-open="1"', html)
             self.assertIn('Tümünü Gör (4)', html)
             self.assertIn('data-photo-original="/uploads/repro-test.webp"', html)
-            self.assertIn('class="repro-photo"', html)
+            self.assertRegex(html, r'class="repro-photo" href="/animal\?id=(\d+)#reproduction"[^>]*>.*?</a><div class="repro-card-identity"><a href="/animal\?id=\1#reproduction"')
             self.assertIn('Kontrol Sonucu', html)
             self.assertIn("index>=3", html)
             self.assertIn("matches.length", html)

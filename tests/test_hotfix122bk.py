@@ -45,7 +45,7 @@ class ReproductionPopulationTests(unittest.TestCase):
 
     def ids(self,html,stage):
         part=html.split(f'data-repro-section="{stage}"',1)[1].split('data-repro-section="',1)[0].split('</section>',1)[0]
-        return set(map(int,re.findall(r'class="repro-photo" href="/reproduction-center\?animal=(\d+)"',part)))
+        return set(map(int,re.findall(r'class="repro-photo" href="/animal\?id=(\d+)#reproduction"',part)))
 
     def test_all_32_females_visible_without_counting_birth_subset_twice(self):
         html=self.render()

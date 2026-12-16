@@ -13,7 +13,7 @@ class HealthWorkspaceTests(unittest.TestCase):
         with server.db() as c:
             ids['animal']=c.execute("insert into animals(tag,gender,status) values('TRHEALTHAI','Dişi','Aktif')").lastrowid
             insemination=(today+timedelta(days=3)-timedelta(days=210)).isoformat()
-            ids['preg']=c.execute("insert into inseminations(animal_id,insemination_date,pregnancy_result,due_date) values(?,?,'Pozitif',?)",(ids['animal'],insemination,(today+timedelta(days=73)).isoformat())).lastrowid
+            ids['preg']=c.execute("insert into inseminations(animal_id,insemination_date,pregnancy_result,due_date) values(?,?,'Pozitif',?)",(ids['animal'],insemination,(today+timedelta(days=52)).isoformat())).lastrowid
             ids['course']=c.execute("insert into health_courses(kind,product,scope_type,start_date,created_at) values('Aşı','AI Şap <plan>','single',?,?)",(due,due)).lastrowid
             c.execute('insert into health_tasks(course_id,animal_id,planned_date) values(?,?,?)',(ids['course'],ids['animal'],due))
             c.execute("insert into health_tasks(course_id,animal_id,planned_date,status) values(?,?,?,'Yapıldı')",(ids['course'],ids['animal'],due))
@@ -33,7 +33,7 @@ class HealthWorkspaceTests(unittest.TestCase):
             with patch.object(server,'license_status',return_value=(True,{},'')):
                 dashboard=request('/').decode()
                 self.assertIn('AI Eski 5',dashboard)
-                self.assertIn('7. Ay Gebelik Aşısı',dashboard)
+                self.assertIn('Kolibin RC Neo',dashboard)
                 self.assertIn('AI Şap &lt;plan&gt;',dashboard)
                 self.assertNotIn('data-task-export=',dashboard)
                 health=request('/health?filter=upcoming&search=TRHEALTHAI').decode()
@@ -46,7 +46,7 @@ class HealthWorkspaceTests(unittest.TestCase):
                 pdf=request('/health/tasks.pdf?filter=upcoming&search=TRHEALTHAI')
                 text=' '.join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages)
                 self.assertIn('Sağlık İş Planı',text);self.assertIn('8 görev',text)
-                self.assertIn('7. Ay Gebelik Aşısı',text);self.assertNotIn('Vadeli ödeme',text)
+                self.assertIn('Kolibin RC Neo',text);self.assertNotIn('Vadeli ödeme',text)
                 printed=request('/health/tasks/print?filter=upcoming&search=TRHEALTHAI').decode()
                 self.assertIn('AI Şap &lt;plan&gt;',printed)
                 self.assertIn('search=TRHEALTHAI',printed)

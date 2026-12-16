@@ -94,6 +94,8 @@ def compact_reproduction_identities(document):
 
 
 def task_url(row):
+    if row.get('review'):
+        return '/reproduction-center?stage=pregnant&vaccine=1&animal='+str(row['animal_id'])
     if row.get('source') == 'health_done':
         return '/health?tab=done&from_tasks=1'
     if row.get('source') == 'birth':
@@ -319,6 +321,15 @@ def install(ns):
         path = urlparse(self.path).path
         if path == '/app-install':
             return self.send_html(installation_document())
+        if path == '/app-backup-status.json':
+            if not self.require_admin():return
+            try:
+                folder=ns['configured_backup_dir']()
+                latest=max((f.stat().st_mtime for f in folder.glob('CiftlikPro_Backup_*.zip') if f.is_file()),default=None)
+                result={'latest': latest}
+            except OSError:
+                result={'error':True}
+            return send_response_bytes(self,json.dumps(result).encode(),'application/json; charset=utf-8',headers=[('Cache-Control','no-store')])
         if path == '/app-build.json':
             return send_response_bytes(self, json.dumps(release_metadata(), ensure_ascii=False).encode(), 'application/json; charset=utf-8', headers=[('Cache-Control','no-store')])
         if path == '/notifications':

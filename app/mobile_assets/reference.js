@@ -10,28 +10,6 @@
     const $$ = (s, root = document) => [...root.querySelectorAll(s)];
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const path = location.pathname, params = new URL(config.request_url || location.href, location.origin).searchParams;
-    if (path === '/reproduction-center') {
-      const links = $$('.repro-card-top > a.repro-photo, .repro-card-identity > a');
-      const compact = matchMedia('(max-width:900px)');
-      const routes = links.flatMap(link => {
-        const original = link.getAttribute('href');
-        if (!original || !original.startsWith('/reproduction-center?')) return [];
-        const selection = new URL(original, location.origin);
-        const id = selection.searchParams.get('animal');
-        if (!id || !/^\d+$/.test(id)) return [];
-        const detail = new URLSearchParams({id});
-        if (selection.searchParams.has('farm')) detail.set('farm', selection.searchParams.get('farm'));
-        return [{link, original, detail: '/animal?'+detail+'#reproduction', label: link.getAttribute('aria-label')}];
-      });
-      const updateLinks = () => routes.forEach(({link, original, detail, label}) => {
-        link.setAttribute('href', compact.matches ? detail : original);
-        if (link.matches('.repro-photo') && compact.matches) link.setAttribute('aria-label','Hayvan kartını aç');
-        else if (label !== null) link.setAttribute('aria-label',label);
-        else link.removeAttribute('aria-label');
-      });
-      updateLinks();
-      compact.addEventListener('change', updateLinks);
-    }
     if (!matchMedia('(max-width:900px)').matches) return;
     const main = $('main.main'), title = $('#cpScreenTitle'), subtitle = $('#cpScreenSubtitle');
     const glyph = name => config.ref_icons?.[name] || $(`.cp-bottom-nav [data-cp-nav="${name}"] svg`)?.outerHTML || $('.cp-bottom-nav svg')?.outerHTML || '';

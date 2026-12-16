@@ -515,9 +515,9 @@ def workspace_data(ns,c):
         ref='animal:'+str(r['animal_id'])
         if ref not in active:continue
         a=active[ref]
-        pending.append({'date':r['task_date'],'category':'vaccine','title':str(r['month'])+'. Ay Gebelik Aşısı',
-            'subject':a['tag'],'nickname':a['nickname'],'paddock':a['paddock'],'detail':'Gebelik planı',
-            'source':'pregnancy','id':r['insemination_id'],'animal_id':r['animal_id'],'month':r['month'],'url':'/reproduction-center'})
+        pending.append({'date':r['task_date'],'category':'vaccine','title':r['title'],
+            'subject':a['tag'],'nickname':a['nickname'],'paddock':a['paddock'],'detail':r['detail'],
+            'source':'pregnancy','id':r['insemination_id'],'animal_id':r['animal_id'],'code':r['code'],'ready':r['ready'],'url':'/reproduction-center?stage=pregnant&vaccine=1&animal='+str(r['animal_id'])})
     for r in sync.task_entries(ns,c):
         a=active.get('animal:'+str(r['animal_id']),{})
         pending.append({'date':r['date'],'time':r['planned_at'][11:16],'category':'sync','title':r['task'].replace('Senkronizasyon · ',''),
@@ -525,6 +525,7 @@ def workspace_data(ns,c):
             'detail':r['detail'],'animal_id':r['animal_id'],'source':'sync','id':r['sync_step_id'],'state':r['state'],
             'url':'/health?'+urlencode({'category':'sync','plan':r['sync_plan_id'],'animal':r['animal_id']})+'#sync-step-'+str(r['sync_step_id'])})
     for r in pending:
+        if r.get('code')=='review' and r['date']<=today().isoformat():r['state']='review'
         r.setdefault('state','overdue' if r['date']<today().isoformat() else 'today' if r['date']==today().isoformat() else 'upcoming')
         r['search']=norm(' '.join(str(r.get(k) or '') for k in ('title','subject','nickname','paddock','detail')))
     pending.sort(key=lambda r:(r['date'],r.get('time',''),norm(r['subject']),r['id']))
@@ -621,10 +622,10 @@ def install(ns):
             with ns['db']() as c:data=workspace_data(ns,c)
             records=data['history'] if mode=='done' else data['pending']
             records=[r for r in records if (category=='general' or r['category']==category) and (not search or search_matches(search,r['search']))]
-            if mode!='done' and state in ('today','overdue','upcoming'):
+            if mode!='done' and state in ('today','overdue','upcoming','review'):
                 records=[r for r in records if r['state']==state and (state!='upcoming' or r['date']<=(today()+timedelta(days=30)).isoformat())]
             rows=[{'date':ns['fmt_date'](r['date']),'title':r['title'],'category':CATEGORIES[r['category']][0],
-                'subject':r['subject'],'paddock':r['paddock'],'status':('Yapıldı' if mode=='done' else {'today':'Bugün','overdue':'Gecikti','upcoming':'Planlandı'}[r['state']])} for r in records]
+                'subject':r['subject'],'paddock':r['paddock'],'status':('Yapıldı' if mode=='done' else {'review':'Kontrol bekliyor','today':'Bugün','overdue':'Gecikti','upcoming':'Planlandı'}[r['state']])} for r in records]
             columns=[('Tarih','date'),('İşlem','title'),('Kategori','category'),('Hayvan','subject'),('Padok','paddock'),('Durum','status')]
             title='Sağlık Yönetimi · '+('Yapılan Uygulamalar' if mode=='done' else 'İş Planı')
             subtitle=str(len(rows))+' kayıt · '+ns['fmt_date'](today().isoformat())

@@ -59,7 +59,9 @@ class ResidenceFinanceIntegrationTests(unittest.TestCase):
             self.assertIn('125 gün',section)
             self.assertIn(server.fmt_date(entry),section)
             self.assertLess(section.index('cp-ref-residence'),section.index('cp-ref-money-grid'))
-            for field in ('income','expense','daily','total_cost','net_profit'):
+            label='Net kazanç' if before['net_profit']>0 else 'Kalan Net Maliyet'
+            self.assertIn(f"<h3>{label}</h3><b>{server.money(abs(before['net_profit']))}</b>",section)
+            for field in ('income','expense','daily','total_cost'):
                 self.assertIn(server.money(before[field]),section)
             with server.db() as c:
                 after = server.animal_financial_summary(c,record,source)

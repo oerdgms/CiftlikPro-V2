@@ -25,7 +25,7 @@
       : 'Android: Chrome menüsü → Uygulamayı yükle / Ana ekrana ekle. Bilgisayarda tarayıcının yükleme simgesini kullanabilirsiniz.';
     document.querySelectorAll('[data-cp-pwa-open]').forEach(button => {
       button.hidden = false;
-      button.textContent = added ? 'Uygulama ve güncellemeler' : 'Ana ekrana ekle';
+      button.textContent = added ? 'Sistem durumu ve güncellemeler' : 'Ana ekrana ekle';
     });
   }
   function init() {
@@ -35,7 +35,7 @@
     const dialog = document.createElement('dialog');
     dialog.id = 'cpPwaDialog'; dialog.className = 'cp-pwa-dialog';
     dialog.setAttribute('aria-labelledby','cpPwaTitle');
-    dialog.innerHTML = '<div class="cp-pwa-heading"><img src="/app-assets/icon-192.png" width="48" height="48" alt=""><div><h2 id="cpPwaTitle">ÇiftlikPro uygulaması</h2><small>Ana ekrandan hızlı erişim</small></div><button type="button" id="cpPwaClose" aria-label="Kapat">×</button></div><p id="cpPwaStatus" role="status"></p><p id="cpPwaGuide"></p><button type="button" id="cpPwaInstall" hidden>Uygulamayı yükle</button><details id="cpPwaHttps"><summary>HTTPS bağlantısını hazırlama</summary><p>Çiftlik bilgisayarında Tailscale Serve ile HTTPS adresi oluşturabilirsiniz. Kurulum paketindeki PWA_KURULUM.md dosyasını izleyin. Telefonda bu yeni adresi kullanın; Tailscale bağlantısı açık kalmalı.</p></details><p class="cp-pwa-note">Bağlantı kesildiğinde yeniden bağlanma ekranı gösterilir. Kayıtları görüntülemek ve kaydetmek için çiftlik sunucusuna bağlantı gerekir.</p><div class="cp-pwa-update"><button type="button" id="cpPwaCheck">Güncellemeyi kontrol et</button><button type="button" id="cpPwaReload" hidden>Yeni sürümü aç</button><p id="cpPwaUpdateStatus" role="status" aria-live="polite"></p></div><small id="cpPwaBuild"></small>';
+    dialog.innerHTML = '<div class="cp-pwa-heading"><img src="/app-assets/icon-192.png" width="48" height="48" alt=""><div><h2 id="cpPwaTitle">Sistem durumu</h2><small>ÇiftlikPro · Güncellemeler</small></div><button type="button" id="cpPwaClose" aria-label="Kapat">×</button></div><p class="cp-pwa-note" id="cpConnection"></p><p id="cpBackup" hidden></p><small id="cpPwaBuild"></small><div class="cp-pwa-update"><button type="button" id="cpPwaCheck">Güncellemeyi kontrol et</button><button type="button" id="cpPwaReload" hidden>Yeni sürümü aç</button><p id="cpPwaUpdateStatus" role="status" aria-live="polite"></p></div><details><summary>Bu sürümde neler değişti?</summary><p>2.0.111 · Sunucu yanıt süresi, son yedek zamanı ve açık sayfalar için sürüm bildirimi.</p><p>2.0.110 · Üreme listesinden hayvan kartına doğrudan geçiş.</p><p>2.0.109 · İki eski Kolibin kaydını birlikte onaylama.</p></details><details><summary>Kurulum ve bağlantı</summary><p id="cpPwaStatus" role="status"></p><p id="cpPwaGuide"></p><button type="button" id="cpPwaInstall" hidden>Uygulamayı yükle</button><details id="cpPwaHttps"><summary>HTTPS bağlantısını hazırlama</summary><p>Çiftlik bilgisayarında Tailscale Serve ile HTTPS adresi oluşturabilirsiniz. Kurulum paketindeki PWA_KURULUM.md dosyasını izleyin. Telefonda bu yeni adresi kullanın; Tailscale bağlantısı açık kalmalı.</p></details><p class="cp-pwa-note">Bağlantı kesildiğinde yeniden bağlanma ekranı gösterilir. Kayıtları görüntülemek ve kaydetmek için çiftlik sunucusuna bağlantı gerekir.</p></details><button type="button" id="cpCache" hidden>Uygulama önbelleğini yenile</button><small role="status" id="cpCacheInfo"></small>';
     document.body.append(dialog);
     document.querySelector('#cpPwaBuild').textContent = build;
     const menu = document.querySelector('#cpRefMenu');
@@ -51,7 +51,7 @@
         document.querySelector('#cpCloseMenu')?.click();
         previousFocus = document.querySelector('#cpOpenMenu');
       }
-      refresh(); if (!dialog.open) dialog.showModal();
+      refresh(); if (!dialog.open) dialog.showModal(); check(); backup();
     });
     document.querySelector('#cpPwaClose').addEventListener('click',() => dialog.close());
     dialog.addEventListener('close',() => previousFocus?.focus());
@@ -64,8 +64,56 @@
     const markDirty = event => { if (!dialog.contains(event.target) && event.target.closest('form')) dirty = true; };
     document.addEventListener('input', markDirty);
     document.addEventListener('change', markDirty);
-    document.querySelector('#cpPwaCheck').addEventListener('click',async () => {
+    const toast = document.createElement('button');
+    toast.id='cpUpdateNotice'; toast.hidden=true; toast.type='button';
+    toast.textContent='Sunucu sürümü değişti · Güncellemeyi gör';
+    toast.addEventListener('click',()=>{dialog.showModal();check();backup();});
+    document.body.append(toast);
+    dialog.addEventListener('close',()=>{toast.hidden=true;});
+    const connection=dialog.querySelector('#cpConnection');
+    async function backup(){
+      const line=dialog.querySelector('#cpBackup');
+      line.hidden=true;
+      try {
+        const res=await fetch('/app-backup-status.json',{cache:'no-store',redirect:'error'});
+        if(!res.ok)return;
+        const info=await res.json();
+        line.textContent=info.error?'Yedek bilgisi okunamadı.':info.latest?'Son yedek dosyası: '+new Date(info.latest*1000).toLocaleString('tr-TR'):'Yedek klasöründe dosya bulunamadı.';
+        line.hidden=false;
+      }catch(_){}
+    }
+    const cacheButton=dialog.querySelector('#cpCache');
+    cacheButton.hidden=!isSecureContext || !('caches' in window);
+    cacheButton.onclick=async()=>{
+      const note=dialog.querySelector('#cpCacheInfo');
+      cacheButton.disabled=true;
+      try{
+        const keys=(await caches.keys()).filter(k=>k.startsWith('ciftlikpro-app-edition-'));
+        if(!keys.length){note.textContent='Uygulama önbelleği bulunamadı.';return;}
+        for(const key of keys){
+          const cache=await caches.open(key);
+          const files=(await cache.keys()).filter(r=>new URL(r.url).pathname.startsWith('/app-assets/'));
+          if(files.length)await cache.addAll(files.map(r=>new Request(r,{cache:'reload'})));
+        }
+        note.textContent='Uygulama önbelleği yenilendi.';
+      }catch(_){note.textContent='Yenilenemedi. Bağlantıyı kontrol edin.';}
+      finally{cacheButton.disabled=false;}
+    };
+    let lastCheck=Date.now(), notifiedBuild=null;
+    document.querySelector('#cpPwaCheck').addEventListener('click',()=>check());
+    function resume(){
+      if(!document.hidden && Date.now()-lastCheck>30000)check();
+    }
+    document.addEventListener('visibilitychange',resume);
+    window.addEventListener('pageshow',e=>{if(e.persisted)check();});
+    window.addEventListener('online',()=>check());
+    setInterval(()=>{if(!document.hidden && Date.now()-lastCheck>=120000)check();},120000);
+    async function check(){
       const button = document.querySelector('#cpPwaCheck'), status = document.querySelector('#cpPwaUpdateStatus');
+      if(button.disabled)return;
+      lastCheck=Date.now();
+      const start=performance.now();
+      connection.textContent='Sunucu kontrol ediliyor…';
       button.disabled = true; status.textContent = 'Kontrol ediliyor…';
       const controller = new AbortController(), timeout = setTimeout(() => controller.abort(),6000);
       try {
@@ -73,14 +121,24 @@
         if (!response.ok) throw Error('unreachable');
         const metadata = await response.json();
         if (metadata.app !== 'CiftlikPro' || !metadata.build) throw Error('invalid');
+        connection.textContent='Bağlı · Sunucu yanıtı '+Math.round(performance.now()-start)+' ms';
+        dialog.querySelector('#cpPwaBuild').textContent='Açık sayfa: '+build+' · Sunucu: '+metadata.build;
         updateAvailable = metadata.build !== build;
+        if(!updateAvailable || dialog.open)toast.hidden=true;
+        else if(notifiedBuild!==metadata.build){
+          notifiedBuild=metadata.build;
+          toast.hidden=false;
+          setTimeout(()=>{toast.hidden=true;},10000);
+        }
         status.textContent = updateAvailable ? 'Yeni sürüm hazır. Kaydedilmemiş değişikliklerinizi kaydettikten sonra açın.' : 'Güncel sürümü kullanıyorsunuz.';
         document.querySelector('#cpPwaReload').hidden = !updateAvailable;
         // Do not tie the bounded server probe to the worker update network request.
         registration?.update().catch(() => {});
-      } catch (_) { status.textContent = 'Sunucuya ulaşılamadı. Ağ / VPN bağlantısını kontrol edin.'; }
+      } catch (_) { connection.textContent='Bağlantı doğrulanamadı'; toast.hidden=true;
+        dialog.querySelector('#cpPwaReload').hidden=true;
+        status.textContent = 'Sunucuya ulaşılamadı. Ağ / VPN bağlantısını kontrol edin.'; }
       finally { clearTimeout(timeout); button.disabled = false; }
-    });
+    }
     document.querySelector('#cpPwaReload').addEventListener('click',() => {
       if (!updateAvailable) return;
       if (dirty && !window.confirm('Bu sayfada değişiklik yaptınız. Kaydedilmeyen bilgiler kaybolabilir. Yeni sürüm açılsın mı?')) return;

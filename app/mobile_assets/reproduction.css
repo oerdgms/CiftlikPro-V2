@@ -90,3 +90,44 @@ body.cp-app.cp-route-reproduction-center .repro-card :is(a,button):focus-visible
  body.cp-app.cp-route-reproduction-center .repro-card-action .btn{font-size:11px!important;padding:8px 6px!important}
 }
 }
+
+@layer cp-reference {
+body .cp-dry-toggle{display:grid;place-items:center;min-width:44px;min-height:44px;cursor:pointer;border:1px solid #bed7ca;border-radius:9px;color:#22674f;background:white;font:700 20px sans-serif}
+body.cp-app.cp-route-reproduction-center .repro-card .repro-card-action:has(.cp-dry-toggle){display:grid!important;grid-template-columns:minmax(0,1fr) 44px!important}
+body .repro-card .repro-card-action>.cp-dry-options{grid-column:1/-1!important;position:static!important}
+body.cp-app.cp-route-reproduction-center .repro-card .repro-card-action>.cp-dry-options[hidden],.repro-card-action>.cp-dry-options[hidden]{display:none!important}
+body.cp-app.cp-route-reproduction-center .repro-card .repro-card-action>.cp-dry-toggle{grid-column:2!important;grid-row:1!important}
+@media(max-width:900px){
+body.cp-app.cp-route-reproduction-center .repro-card[data-due-tone]:not([data-due-tone=""]){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"identity" "meta" "smart" "action"!important}
+body.cp-app.cp-route-reproduction-center .repro-card[data-due-tone]:not([data-due-tone=""]) .repro-card-action{flex-direction:row!important}
+body.cp-app.cp-route-reproduction-center .repro-card[data-due-tone]:not([data-due-tone=""]) .repro-card-action>.btn{flex:1 1 auto!important;width:auto!important}
+body.cp-app.cp-route-reproduction-center .repro-card[data-due-tone="due-near"] .v117-chip{background:#fff2db!important;color:#864800!important}
+body.cp-app.cp-route-reproduction-center .repro-card[data-due-tone="due-late"] .v117-chip{background:#fde9e7!important;color:#a23228!important}
+}}
+@layer cp-reference {
+@media(max-width:900px){
+body.cp-app.cp-route-reproduction-center .repro-card[data-due-tone]:not([data-due-tone=""]) .repro-card-action{justify-content:flex-end!important}
+body.cp-app.cp-route-reproduction-center .repro-card[data-due-tone]:not([data-due-tone=""]) .repro-card-action>.repro-status-open{width:auto!important;flex:0 1 auto!important;justify-self:end!important;min-height:44px!important;padding-inline:14px!important}
+body.cp-app.cp-route-reproduction-center .repro-card .repro-card-action:has(.cp-dry-toggle){grid-template-columns:minmax(0,max-content) 44px!important;justify-content:end!important}
+}}
+@layer cp-reference {
+body.cp-app.cp-route-reproduction-center .repro-card .cp-due-date{font-size:14px!important;line-height:1.45;font-weight:600;color:#203545!important}
+body.cp-app.cp-route-reproduction-center .repro-card .cp-due-warning{font-size:14px!important;color:#a94b00!important;font-weight:700}
+body.cp-app.cp-route-reproduction-center .repro-card[data-due-tone="due-late"] .cp-due-warning{color:#a23228!important}
+}
+
+@layer cp-reference {
+body.cp-app.cp-route-reproduction-center .repro-card-action>.cp-extra-actions{grid-column:1/-1!important;display:flex;flex-wrap:wrap;gap:6px}
+.repro-card-action>.cp-extra-actions[hidden],body.cp-app.cp-route-reproduction-center .repro-card-action>.cp-extra-actions[hidden]{display:none!important}
+.cp-extra-actions form{margin:0}
+}
+
+@layer cp-reference {body.cp-app.cp-route-reproduction-center .repro-card-action>.cp-birth-main{width:auto!important;justify-self:end!important;min-height:44px!important}.cp-extra-actions form{max-width:100%}.cp-extra-actions label{display:block;margin:6px 0}}
+
+@layer cp-reference {
+body.cp-app.cp-route-reproduction-center .repro-card-action>.cp-extra-actions:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr);gap:0;background:#f6faf8;border:1px solid #d6e5dc;border-radius:10px;padding:0 10px;min-width:0}
+.cp-extra-actions>form>.btn,.cp-extra-actions>.cp-loss>summary{display:flex!important;align-items:center;justify-content:flex-start!important;min-height:44px!important;text-align:left!important;background:transparent!important;color:#245843!important;border:0!important;padding:6px 4px!important;font:inherit;cursor:pointer}
+.cp-extra-actions>form+.cp-loss{border-top:1px solid #d6e5dc}
+.cp-loss>summary::after{content:"⌄";margin-left:auto}.cp-loss[open]>summary::after{content:"⌃"}
+.cp-loss,.cp-loss form,.cp-loss label,.cp-loss input[type=date]{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}.cp-loss input[type=date]{display:block;width:100%!important}.cp-loss form{padding:4px 4px 10px}
+}

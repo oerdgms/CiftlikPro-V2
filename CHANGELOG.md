@@ -1,3 +1,51 @@
+## 2.0.111 – Sistem durumu ve güncellemeler
+
+Sunucu yanıt süresi, sürüm bildirimi, son yedek zamanı ve uygulama önbelleği yenileme.
+
+## 2.0.110 – Üreme kartı bağlantıları
+
+Küpe, ad ve fotoğraf masaüstünde ve mobilde ilgili hayvan kartını açar.
+
+## 2.0.109 — Kolibin geçmişi
+
+Eski 7. ve 8. ay uygulamalarını tarih girmeden birlikte doğrulama ve onayı geri alma.
+
+## 2.0.108 — Aşı geçmişi kontrolü
+
+Doğrulama bekleyen kayıtlar geciken aşı sayılmaz. Sağlık → Kontrol filtresi ve doğrudan plan bağlantısı eklendi.
+
+## 2.0.107 — Kolibin geçmişi
+
+Aktif gebelikte kayıtlı Kolibin RC Neo ilk dozundan ikinci doz hatırlatması hesaplanır. Ürünü belirsiz eski 7. ay kaydı için tarihli onay sunulur.
+
+## 2.0.106 — Gebelik aşı planı
+
+Üreme Ayarları: Kolibin RC Neo, Rotavec Corona, özel plan veya kapalı. Gebe kartında geçmiş doğrulama ve gebeliğe özel seçim. Eski ay bazlı görevler yerine doğuma göre hatırlatma.
+
+## 2.0.105 — Süt satışında sağmal hayvan seçimi
+
+Yeni satışta yalnız aktif sağmallar seçilebilir.
+
+## 2.0.104 — Üreme kartı işlem menüsü
+
+Atık tarihi yalnızca gebelik kaybı bildir seçilince açılır.
+
+## 2.0.103 – Gebelik ve doğum sonrası takip
+
+Gebe kartında doğum ve tarihli atık kaydı, doğumdan sonra gözlenen kızgınlıklara göre işlem önerisi.
+
+## 2.0.102 – Üreme kartından doğum kaydı
+
+Kuru hayvanın işlem menüsünde Doğum Ekle ve Kuru Durumunu Geri Al bulunur. Doğuma Yaklaşan kartlarından seçilen annenin doğum formu açılır.
+
+## 2.0.101 – Üreme kartı işlem menüsü
+
+Üç nokta, geri alma işlemini aynı kartta ayrı bir satırda açar. Sonucu Güncelle düğmesi daraltıldı; tahmini doğum tarihi ve uyarı daha büyük ve farklı renklerde gösterilir.
+
+## 2.0.100 – Üreme, sağlık ve hayvan finans kartları
+
+Yaklaşan doğum kartları sadeleştirildi. Sağlık gruplarında tekil ve toplu işlem ayrıldı. Finans kartında kalan maliyet veya net kazanç tek sonuç olarak gösterilir.
+
 ## 2.0.99 — Windows regresyon kontrolü
 
 Doğum ve gebelik döngüsü değişiklikleri için kaynak imzası güncellendi. Diğer koruma imzaları aynı kaldı.
