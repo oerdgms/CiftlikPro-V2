@@ -1,3 +1,39 @@
+## 2.0.120 — Otomatik yeniden bağlantı
+
+Sayfa açılışı 30 saniyeye kadar bekler. Bağlantı hatasında sunucu kontrol edilir, yanıt alınırsa sayfa yeniden açılır. Kayıt istekleri tekrarlanmaz. Daha fazla ekranın yanıt süresi izlenir.
+
+## 2.0.119 — Rasyon Çöz
+
+Rasyon Çöz ve Yem Havuzu aynı analiz bekleyen yemleri listeler. Analiz tamamlanınca yem seçilebilir.
+
+## 2.0.118 — Rasyon düzenleme ve Yem Havuzu
+
+Düzenle ayrı sayfada açılır. Analizi eksik yemler aramada analiz bağlantısıyla listelenir. Çalışma masasında aynı rasyon özeti tekrar hesaplanmaz.
+
+## 2.0.117 – Finans yem araması
+
+Yeni ve düzenlenen faturalarda analiz bekleyen yemler de listelenir. Her satırda ad ve kodla arama yapılabilir.
+
+## 2.0.116 – Deneme rasyonu
+
+Yemi Düzenle üzerinden kaynakları ve tahmini enerjiyi inceleyin. Benzer yemle yapılan deneme kaydedilmez.
+
+## 2.0.115 – CP Yem etiketleri
+
+5810 ve 5711 ürün bazlı etiket değerleri. Ca ve P kaynak notunda yer alır.
+
+## 2.0.114 – Tek yem kataloğu
+
+CP Yem ürünleri ana aramada listelenir. Rasyon için eksik analizleri Düzenle ile tamamlayın.
+
+## 2.0.113 – İlk kurulum
+
+Yeni kurulumda sunucu bilgisayarında işletme ve yönetici bilgileri istenir. Mevcut hesaplar korunur.
+
+## 2.0.112 – CP Yem
+
+37 büyükbaş ürün şablonu, ürün bağlantıları ve etiket HP / ME dönüşümü.
+
 ## 2.0.111 – Sistem durumu ve güncellemeler
 
 Sunucu yanıt süresi, sürüm bildirimi, son yedek zamanı ve uygulama önbelleği yenileme.

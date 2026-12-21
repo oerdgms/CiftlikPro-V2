@@ -1,8 +1,8 @@
 """Single release identity for runtime, cached assets and Windows packaging."""
 import re
 
-VERSION = '2.0.111'
-BUILD_LABEL = 'SistemDurumu'
+VERSION = '2.0.120'
+BUILD_LABEL = 'YenidenBaglan'
 BASELINE = '2.0.41'
 CHANNEL = 'pilot-preparation'
 CORE_VERSION = '3.9.23 DEV4 Hotfix1.22cr'

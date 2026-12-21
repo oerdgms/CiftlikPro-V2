@@ -87,7 +87,7 @@ def run() -> None:
                 print(f"ÇiftlikPro'nun eski sürümü {server.PORT} portunda çalışıyor. Önce eski pencereyi kapatıp tekrar deneyin.")
             return
 
-    server.init_db()
+    server.start_application()
     server.ensure_archive_schema()
     server.promote_mature_calves()
 

@@ -3,15 +3,27 @@
 <style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:#f3f8f5;color:#183e2b;font:16px/1.6 system-ui}main{max-width:390px;text-align:center;background:white;border:1px solid #e0ebe3;border-radius:24px;padding:30px}img{width:78px;border-radius:20px}h1{font-size:23px}p{font-size:14px;color:#738278}button{background:#086a46;color:white;border:0;border-radius:12px;padding:14px 22px;font:600 14px system-ui;cursor:pointer}</style></head>
 <body><main><img src="/app-assets/icon-192.png" alt=""><h1>Çiftlik sunucusuna bağlanılamadı</h1><p>ÇiftlikPro bilgisayarının açık olduğunu ve aynı ağa veya VPN’e bağlı olduğunu kontrol et. Kayıtlar canlı sunucudan yüklenir.</p><button id="retry" type="button">Yeniden bağlan</button><div id="state" role="status" aria-live="polite" style="min-height:22px;margin-top:10px;font-size:12px;color:#738278"></div></main>
 <script>
-async function retryServer(){
+let timer, attempts=0;
+const stateKey='cp-auto-reconnect';
+function schedule(delay){
+ clearTimeout(timer);
+ if(attempts>=4 || location.pathname==='/app-assets/offline.html')return;
+ try{
+  if(Date.now()-Number(sessionStorage.getItem(stateKey)||0)<90000)return;
+ }catch(_){return;}
+ timer=setTimeout(()=>{attempts++;retryServer(true);},delay);
+}
+async function retryServer(automatic=false){
+ clearTimeout(timer);
  const button=document.getElementById('retry'),state=document.getElementById('state');
  if(button.disabled)return;
- button.disabled=true;button.textContent='Bağlantı kontrol ediliyor…';state.textContent='';
+ button.disabled=true;button.textContent='Bağlantı kontrol ediliyor…';state.textContent=automatic?'Otomatik olarak yeniden bağlanılıyor…':'';
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),6000);
  try{
   const response=await fetch('/app-build.json',{cache:'no-store',signal:controller.signal});
   if(response.ok&&(await response.json()).app==='CiftlikPro'){
+   if(automatic)sessionStorage.setItem(stateKey,String(Date.now()));
    // The service worker fallback keeps the original URL.
    if(location.pathname==='/app-assets/offline.html')location.assign('/');
    else location.reload();
@@ -21,6 +33,9 @@ async function retryServer(){
  finally{clearTimeout(timeout);}
  state.textContent='Sunucuya hâlâ ulaşılamıyor. Ağ / VPN bağlantısını kontrol et.';
  button.disabled=false;button.textContent='Yeniden bağlan';
+ schedule(Math.min(15000,2000*2**attempts));
 }
-document.getElementById('retry').addEventListener('click',retryServer);
+document.getElementById('retry').addEventListener('click',()=>retryServer(false));
+window.addEventListener('online',()=>{attempts=0;schedule(300);});
+schedule(1500);
 </script></body></html>

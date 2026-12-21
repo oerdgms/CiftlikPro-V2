@@ -34,6 +34,8 @@ def install(ns):
         ('rebuild_feed_cost_history', 'maliyet geçmişi'),
         ('password_verify', 'şifre kontrolü'),
         ('page', 'sayfa oluşturma'),
+        ('ration_summary', 'rasyon özeti'),
+        ('ration_addition_recommendations', 'yem önerileri'),
     ):
         ns[name] = measured(label, ns[name])
     from multi_farm import Registry
@@ -44,7 +46,9 @@ def install(ns):
             @wraps(original)
             def request(handler):
                 path = urlsplit(handler.path).path
-                if path not in ('/', '/login', '/all-animals', '/performance', '/feeds', '/paddocks'):
+                if path not in ('/', '/login', '/all-animals', '/performance', '/feeds', '/paddocks', '/rations', '/ration-workbench', '/ration/edit',
+                                '/animals', '/animal', '/animal-edit', '/inseminations', '/health', '/finance',
+                                '/reports', '/milk', '/app-build.json', '/photo-preview'):
                     return original(handler)
                 state = {}
                 token = _timings.set(state)
