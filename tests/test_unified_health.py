@@ -300,6 +300,25 @@ class UnifiedHealthTests(unittest.TestCase):
         self.assertEqual(len(self.tasks(pid)),8)
         self.assertEqual(self.count('health'),1)
 
+    def test_heifer_promotion_new_and_legacy(self):
+        import mobile_reference
+        birth=(date.today()-timedelta(days=330)).isoformat()
+        with server.db() as c:
+            c.execute("update calves set gender='Dişi',birth_date=? where id=?",(birth,self.calf))
+            tag=c.execute("select tag from calves where id=?",(self.calf,)).fetchone()[0]
+            for name in ('legacy','milking'):
+                aid=c.execute("insert into animals(tag,gender,birth_date,status) values(?,'Dişi',?,'Aktif')",(name,birth)).lastrowid
+                c.execute("insert into calves(tag,gender,birth_date,mother_id,promoted_animal_id) values(?,'Dişi',?,0,?)",(name,birth,aid))
+            c.execute("insert into milk(animal_id,measure_date,liters) values(?,?,8)",(aid,date.today().isoformat()))
+        server.promote_mature_calves()
+        server.promote_mature_calves()
+        with server.db() as c:
+            records=mobile_reference.herd_records(vars(server),c)
+            for name in (tag,'legacy'):
+                self.assertEqual([r['group'] for r in records if r['tag']==name],['heifer'])
+                self.assertEqual(c.execute("select count(*) from animal_dairy_status_history h join animals a on a.id=h.animal_id where a.tag=?",(name,)).fetchone()[0],1)
+            self.assertFalse(any(r['tag']=='milking' and r['group']=='heifer' for r in records))
+
     def test_promotion_keeps_future_tasks_and_active_disease_on_the_same_animal(self):
         pid=self.save(subjects_json=json.dumps(['calf:'+str(self.calf)]))
         cid=self.case(subjects_json=json.dumps(['calf:'+str(self.calf)]))

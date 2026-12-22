@@ -1,5 +1,5 @@
 {
-  "App": "6336bc6241e1110e4d2819ddaa3bc72d1abdb7546c54ebb57923f3a2d7079596",
+  "App": "4a09a344edd8c05ea142db47fd691bfcc1e8b6a46b8b1196664983f65298fa10",
   "QuietThreadingHTTPServer": "b635be4d32610599b61fb1f4eadfdbd0e8e14760a85d03404c3bbeae753e7f0f",
   "_TestAutoClosingConnection": "5308eb52a3034d9442804a45cec618b3fe59d0f4a737b598fb4258de04d3e521",
   "_achievable_adg": "5916a419e18c739e13124de01e8680df70b8055f9feed961545e683e69244570",
@@ -161,7 +161,7 @@
   "pregnancy_display_status": "cf2ec8525a3f3de2e44928fd689e9bb73b0d9d34dd8a39c7e274d60a7cbc729d",
   "pregnancy_vaccine_tasks": "9879bec526534e974cbfa1b280fdd0b78370c0f1a1566c5a4ba6ae052f71d7ed",
   "prepare_animal_import": "c132176dc5b4684307c57d7e5e00710e9efe6ae922292d57f88fbd389669d195",
-  "promote_mature_calves": "4efc8fed95446f25e87db088a75d1739dee0381f917792f4f11aede3346a65ff",
+  "promote_mature_calves": "f26c643d0c37b021e1ce480fe6e21bb64cbe73a85431bc8d3e545bb27eecd4cc",
   "ration_addition_recommendations": "fd5c57bad626da6988153011fd15476fb069231bdd8ef56c9b1b5f813cb51224",
   "ration_balance_error": "9228d45c8a515f6a48cfd9a7f5c0d9e55c1c2fae985e4ca968a77670ed7d5239",
   "ration_combined_recommendations": "a871c63293da02433a8f2dd1729f6b391189acb64ce7f9a1cee41d12c6413fee",

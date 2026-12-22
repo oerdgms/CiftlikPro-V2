@@ -1,3 +1,7 @@
+## 2.0.130 – Düve geçişi
+
+10 ayını dolduran dişi buzağılar yetişkin karta geçerken düve durumu atanır. Daha önce geçiş yapan uygun, durumu girilmemiş kayıtlar da kontrol edilir.
+
 ## 2.0.129 – Kayda Git
 
 Kategori detayından finans kaydı veya yem faturası açılır. Rapora Dön seçili dönemi ve işlemi gösterir.

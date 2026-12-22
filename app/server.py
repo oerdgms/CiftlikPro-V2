@@ -5756,6 +5756,24 @@ def promote_mature_calves():
                 if not c.execute('select 1 from animal_photos where animal_id=? and filename=?',(aid,ph['filename'])).fetchone():
                     c.execute('insert into animal_photos(animal_id,filename,created_at,caption) values(?,?,?,?)',(aid,ph['filename'],ph['created_at'],ph['caption']))
             c.execute('update calves set promoted_animal_id=?,promoted_at=? where id=?',(aid,datetime.now().isoformat(timespec='seconds'),calf['id']))
+        # Also repair previous promotions without overriding manual decisions.
+        import dairy_management as dairy
+        candidates = c.execute("""select a.id, ca.birth_date from calves ca
+            join animals a on a.id=ca.promoted_animal_id and a.tag=ca.tag
+            left join animal_dairy_status ds on ds.animal_id=a.id
+            where ds.animal_id is null and a.gender='Dişi' and ca.gender='Dişi'
+              and coalesce(a.status,'Aktif')='Aktif' and coalesce(a.dry_since,'')=''
+              and coalesce(nullif(a.birth_date,''),ca.birth_date)=ca.birth_date
+              and not exists(select 1 from animal_dairy_status_history where animal_id=a.id)
+              and not exists(select 1 from animal_losses where animal_id=a.id or calf_id=ca.id)
+              and not exists(select 1 from milk where animal_id=a.id and liters>0)
+              and not exists(select 1 from calves where mother_id=a.id)
+              and not exists(select 1 from animals where mother_id=a.id)""").fetchall()
+        ids = [row['id'] for row in candidates if months_old(row['birth_date'])>=10]
+        if ids:
+            dairy.save_status(c, ids, 'heifer', date.today().isoformat(), username='Sistem',
+                              notes='10 ayını dolduran dişi buzağıdan geçiş', begin=False)
+
 
 
 NAV=[('Dashboard','/'),('📈 Besi Performansı','/performance'),('➕ Hayvan Ekle','/animal-add'),('Dişi Hayvanlar','/all-animals?kind=female'),('Erkek Hayvanlar','/all-animals?kind=male'),('Satılan Hayvanlar','/archive/sold'),('Kesilen Hayvanlar','/archive/slaughtered'),('Buzağılar','/all-animals?kind=calf'),('Kızgınlık Takibi','/estrus'),('Tohumlama','/inseminations'),('Sağlık','/health'),('Finans','/finance'),('Raporlar','/reports'),('Veri Aktarımı','/data'),('💾 Yedekleme Merkezi','/backups'),('🔐 Şifremi Değiştir','/password-change')]
