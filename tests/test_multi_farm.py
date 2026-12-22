@@ -86,7 +86,11 @@ class MultiFarmTests(unittest.TestCase):
   self.assertNotEqual(values[0],values[1])
  def test_navigation_forms_assets_and_referer_binding(self):
   farm=self.create();self.seed(farm,'SECOND')
-  text=self.request('/animal?id=1&farm='+farm['id'])[2].decode();self.assertIn('cpEnterpriseConfig',text);self.assertIn('farms.js?v='+release_info.VERSION,text);self.assertIn('Aktif işletme',text)
+  text=self.request('/animal?id=1&farm='+farm['id'])[2].decode();self.assertIn('cpEnterpriseConfig',text);self.assertIn('farms.js?v='+release_info.VERSION,text);self.assertNotIn('id="cpEnterpriseBar"',text)
+  settings=self.request('/farm-profile?farm='+farm['id'])[2].decode()
+  self.assertIn('id="cpEnterpriseBar"',settings)
+  self.assertIn('href="/farms?farm='+farm['id']+'"',settings)
+  self.assertIn('İşletmeler · Değiştir',text)
   workbench=self.request('/ration-workbench?id=1&farm='+farm['id'])[2].decode();self.assertIn('formaction="/ration/recalculate?farm='+farm['id']+'"',workbench)
   status,headers,_=self.request('/all-animals',headers={'Referer':self.base+'/?farm='+farm['id']});self.assertEqual(status,303);self.assertIn('farm='+farm['id'],headers['Location'])
  def test_backup_separate_and_cross_restore_rejected(self):

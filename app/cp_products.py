@@ -41,6 +41,28 @@ CP_PRODUCTS = [["5730 · Premium Süt 19 Yemi","https://www.cpyem.com.tr/premium
 LINKS = {'CP Yem · '+name:url for name,url,_ in CP_PRODUCTS}
 
 def seed(c):
+    seed_labels(c)
+    # Upgrade only the untouched, pending bag profile. Preserve ID and custom analyses.
+    source = ('CP Yem · Pelet · eNDF etkinliği %25,40 (tahmini, Sunar 15.26 referansı). '
+              'Kullanıcı analizi (ürün bazında): rutubet %11,97, HP %17, NDF %24,93, '
+              'ADF %8,64, nişasta %28, Ca %1,01, P %0,61. 2685 kcal/kg ME kabul edildi. '
+              'Na %0,35 önceki parti etiketinden.')
+    c.execute("""update feed_catalog set active=1, processing_method='Pelet', source=?,
+        dm_pct=88.03, cp_pct=19.31, ndf_pct=28.32, effective_ndf_pct=25.40,
+        me_mcal_kg=3.050, starch_pct=31.81, fat_pct=3.20, ash_pct=7.92,
+        ca_pct=1.147, p_pct=0.693, na_pct=0.398,
+        label_me_kcal_kg_as_fed=2685, label_crude_fiber_pct_as_fed=6.23,
+        label_fat_pct_as_fed=2.82, label_ash_pct_as_fed=6.97
+        where name='CP Yem · 5810 · Premium Sığır Besi Başlangıç Tamamlayıcı Yemi'
+        and active=2 and source='CP Yem · Parti 890 · Etiket: HP %17 · Ca %0,90 · P %0,52'
+        and label_cp_pct_as_fed=17 and label_crude_fiber_pct_as_fed=8.2
+        and label_fat_pct_as_fed=2.6 and label_ash_pct_as_fed=7.5 and label_sodium_pct_as_fed=.35
+        and label_me_kcal_kg_as_fed=0 and ndf_pct=0 and effective_ndf_pct=0
+        and starch_pct=0 and me_mcal_kg=0 and coalesce(processing_method,'')=''
+        and (dm_pct,cp_pct,ca_pct,p_pct,na_pct,fat_pct,ash_pct) in
+        ((0,0,0,0,0,0,0),(88,19.32,1.023,.591,.398,2.95,8.52))""",(source,))
+
+def seed_labels(c):
     seed_original(c)
     key = 'cp_labels_115'
     if c.execute('select 1 from settings where setting_key=?',(key,)).fetchone():

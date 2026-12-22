@@ -13,7 +13,7 @@ class RationEdit(unittest.TestCase):
             c.execute("update rations set name='500' where id=?",(rid,))
             items='select feed_id,kg_per_head_day from ration_items where ration_id=? order by feed_id'
             before=list(map(tuple,c.execute(items,(rid,))))
-            fid,name=c.execute("select id,name from feed_catalog where name like 'CP Yem · 5810%'").fetchone()
+            fid,name=c.execute("select id,name from feed_catalog where name like 'CP Yem · 5711%'").fetchone()
         url='/rations?edit='+str(rid)
         self.assertTrue(url in self.request('/rations')[2].decode())
         status,_,data=self.request(url)
@@ -26,7 +26,7 @@ class RationEdit(unittest.TestCase):
         work='/ration-workbench?id='+str(rid)
         with patch.object(s,'ration_summary',wraps=s.ration_summary) as summary:
             html=self.request(work)[2].decode()
-            self.assertTrue('data-search="cp yem · 5810' in html and 'data-search="cp yem · 5711' in html)
+            self.assertTrue('data-feed-name=\'CP Yem · 5810' in html and 'data-search="cp yem · 5711' in html)
             self.assertTrue('/feed-edit?id='+str(fid) in html)
             self.assertEqual(summary.call_count,1)
         def solve_grid():

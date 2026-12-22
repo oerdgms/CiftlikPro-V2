@@ -1,3 +1,37 @@
+## 2.0.129 – Kayda Git
+
+Kategori detayından finans kaydı veya yem faturası açılır. Rapora Dön seçili dönemi ve işlemi gösterir.
+
+## 2.0.128 – Finans kategori detayları
+
+Kategori satırına tıklayınca seçili dönemin gelir veya gider işlemleri açılır.
+
+## 2.0.127 – İşletme seçimi
+
+İşletme değiştirme şeridi yalnızca Ayarlar sayfasında yer alır. Mobil yan menüdeki işletme seçimi korunur.
+
+## 2.0.126 – Aylık finans raporu
+
+Aylık gelir, gider ve net sonuç en yeni aydan itibaren gösterilir. Kategori toplamları ve aylık satırlar ekran genişliğine uyarlanır.
+
+## 2.0.125 – Rasyondaki yemler
+
+Yem tablosu başlığın hemen altında başlar. Taslak ve kayıt açıklamaları ile açılır Solver sonucu tablonun altına taşındı.
+
+## 2.0.124 – Rasyon hedef kartları
+
+Masaüstünde hedef kartları kaydırırken görünür kalır. Hayvan profili kapalı başlar. Yem ekleme, geri alma ve kayıt tek alt çubuktadır.
+
+## 2.0.123 — Geniş rasyon çalışma masası
+
+Masaüstünde Yem Ekle ile arama ve miktar tek pencerede açılır.
+
+## 2.0.122 — Masaüstünde hızlı yem ekleme
+
+Yem seçilince miktar penceresi açılır. Enter ile ekleyin, Esc ile vazgeçin.
+
+## 2.0.121 — CP 5810 · Pelet analiz değerleri ve tahmini %25,40 eNDF etkinliği
+
 ## 2.0.120 — Otomatik yeniden bağlantı
 
 Sayfa açılışı 30 saniyeye kadar bekler. Bağlantı hatasında sunucu kontrol edilir, yanıt alınırsa sayfa yeniden açılır. Kayıt istekleri tekrarlanmaz. Daha fazla ekranın yanıt süresi izlenir.

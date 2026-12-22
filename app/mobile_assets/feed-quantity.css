@@ -1,0 +1,54 @@
+@media(min-width:901px){
+ body.erp-ration-reference .workbench-shell .erp-ration-layout.cp-wide{grid-template-columns:minmax(0,1fr)!important}
+ body.erp-ration-reference .cp-wide .erp-ration-left{position:static!important;grid-row:2!important;width:100%!important;max-width:none!important}
+ .cp-wide .erp-ration-left>.erp-panel-head,.cp-wide #erp-feed-slot{display:none!important}
+ .cp-wide .erp-ration-center{grid-row:1!important}
+ .cp-wide .erp-ration-left .wb2-body{display:grid!important;grid-template-columns:repeat(3,1fr);gap:14px}
+ #ration-workbench .workbench-head>div:first-child{display:flex!important;align-items:center;gap:12px}
+ body:has(#feed-quantity[open]){overflow:hidden}
+}
+#feed-quantity{position:fixed;inset:0;margin:auto;width:680px;max-width:92vw;max-height:94dvh;padding:18px;border:1px solid #d4e4da;border-radius:16px;color:#17392c;background:white;box-shadow:0 16px 60px #102d2538}
+#feed-quantity::backdrop{background:#122e2659}
+#feed-quantity header{display:flex;align-items:center;justify-content:space-between;font-size:19px;margin-bottom:10px}
+#feed-quantity header button{border:0;background:#ecf4ef;color:#17634b;border-radius:50%;width:32px;height:32px;font-size:22px;cursor:pointer}
+#feed-quantity #quick-feed-add #quick-feed-search{font-size:15px!important;padding:10px!important}
+#feed-quantity #quick-feed-add .quick-feed-shortcuts .btn{font-size:12px!important;padding:5px 12px!important}
+#feed-quantity #quick-feed-add #quick-feed-results{height:clamp(100px,calc(90dvh - 285px),410px)!important;max-height:none!important;overflow:auto!important;overscroll-behavior:contain}
+#feed-quantity #quick-feed-add .quick-feed-result b{font-size:14px!important}
+#feed-quantity #quick-feed-add .quick-feed-result small{font-size:12px!important}
+#feed-quantity #quick-feed-add .quick-feed-result{width:100%;text-align:left;padding:10px!important}
+#feed-quantity #quick-feed-add .quick-feed-result.selected{background:#daf3e5!important}
+#feed-quantity #quick-feed-add #quick-feed-form:not(.has-feed),#feed-quantity #quick-feed-form .mut,#feed-quantity #quick-feed-form+div{display:none!important}
+#feed-quantity #quick-feed-add #quick-feed-form.has-feed{display:grid!important;grid-template-columns:1fr 190px 155px!important;align-items:center;gap:10px!important;padding:10px!important;background:#eef8f2}
+#feed-quantity #quick-feed-form>div:first-child{grid-column:1/-1}
+#feed-quantity #quick-feed-form label{font-size:13px}
+#feed-quantity #quick-feed-form .ration-stepper{display:grid!important;grid-template-columns:40px 1fr 40px!important;width:100%!important;gap:5px}
+#feed-quantity #quick-feed-form .ration-stepper>*{width:100%!important;max-width:none!important;height:42px!important;text-align:center;font-size:18px!important}
+#feed-quantity #quick-feed-submit{width:100%;min-height:42px;font-size:14px}
+
+#feed-quantity #quick-feed-form.has-feed label{grid-area:2/1/3/2!important}
+#feed-quantity #quick-feed-form.has-feed .ration-stepper{grid-area:2/2/3/3!important}
+#feed-quantity #quick-feed-form.has-feed #quick-feed-submit{grid-area:2/3/3/4!important}
+@media(min-width:901px){
+ @keyframes cp-wb-fallback{to{visibility:visible}}
+ html:not(.cp-wb-ready) .workbench-shell{visibility:hidden;animation:cp-wb-fallback 0s 2s forwards}
+ body.wb2-desktop .cp-wide:not(.cp-profile-visible) :is(.wb2-desktop-profile,.target-controlbar),
+ #ration-workbench .ration-savebar:has(#ration-save){display:none!important}
+ body.wb2-desktop .cp-wide .wb2-desktop-dock{
+ display:flex!important;position:fixed!important;left:var(--cp-left)!important;width:var(--cp-width)!important;bottom:29px!important;z-index:100!important;background:white!important}
+ body.wb2-desktop .cp-wide .wb2-desktop-kpis{
+ position:sticky!important;top:var(--cp-top)!important;z-index:50!important;background:white!important;padding:6px 9px!important;margin:0!important}
+ body.wb2-desktop .cp-wide .wb2-desktop-kpi-head{display:none!important}
+ body.wb2-desktop .cp-wide .wb2-desktop-kpi{min-height:0!important;height:auto!important;padding:5px 9px!important}
+ body.wb2-desktop .cp-wide .wb2-desktop-kpi-name{min-height:0!important;margin:0!important}
+ body.wb2-desktop .cp-wide .wb2-desktop-more{position:absolute;bottom:6px;right:9px}
+ body.wb2-desktop .cp-wide .wb2-desktop-secondary{margin:5px 145px 0 0!important}
+ body.wb2-desktop .cp-wide .wb2-desktop-secondary>div{padding:4px!important;min-height:28px!important}
+ .cp-wide .ration-row{scroll-margin:300px 0 95px}
+ .workbench-shell .cp-wide{padding-bottom:75px}
+}
+@media(max-width:900px){.cp-profile-toggle{display:none!important}}
+@media(min-width:901px){
+ body.erp-ration-reference .main:has(.cp-wide){overflow:visible!important}
+ body.wb2-desktop .cp-wide .wb2-desktop-kpi-name{padding-left:35px!important}
+}

@@ -32,8 +32,19 @@ class Catalog(unittest.TestCase):
             c.execute("delete from feed_catalog where name like 'CP Yem · 5810%'")
             c.execute("update feed_catalog set source='CP Yem',label_cp_pct_as_fed=0,label_crude_fiber_pct_as_fed=0,label_ash_pct_as_fed=0,label_fat_pct_as_fed=0,label_sodium_pct_as_fed=0 where name like 'CP Yem · 5711%'")
         s.init_db()
-        for code,values in [('5810',(8.2,7.5,2.6,.35)),('5711',(9.6,7.8,2.65,.36))]:
+        for code,values in [('5711',(9.6,7.8,2.65,.36))]:
             with s.db() as c:
                 row,=c.execute('select active,label_cp_pct_as_fed,label_crude_fiber_pct_as_fed,label_ash_pct_as_fed,label_fat_pct_as_fed,label_sodium_pct_as_fed from feed_catalog where name like ?',('CP Yem · '+code+'%',)).fetchall()
                 self.assertEqual(tuple(row),(2,17,*values))
             self.assertIn('Etiket: HP %17',self.request('/feeds?q='+code)[2].decode())
+
+        with s.db() as c:
+            row,=c.execute("select * from feed_catalog where name like 'CP Yem · 5810%'").fetchall()
+            self.assertEqual((row['active'],row['dm_pct'],row['me_mcal_kg']),(1,88.03,3.05))
+            self.assertAlmostEqual(s._solver_nutrient(row,'ndf_pct')*s._solver_nutrient(row,'effective_ndf_pct')/100,7.19328)
+            self.assertIn('tahmini',row['source'])
+            fid=row['id']
+            c.execute('update feed_catalog set effective_ndf_pct=18 where id=?',(fid,))
+        s.init_db()
+        with s.db() as c:
+            self.assertEqual(c.execute('select effective_ndf_pct from feed_catalog where id=?',(fid,)).fetchone()[0],18)

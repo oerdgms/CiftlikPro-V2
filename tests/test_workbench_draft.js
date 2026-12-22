@@ -10,7 +10,7 @@ function load({rid='1',items,selected='3',quantity='0.5',fail=false}){
   locks['lock_'+(i+1)]={value:item.lock||'0'};return row;
  });
  const add={querySelector(s){return{value:s.includes('feed_id')?selected:quantity}},checkValidity(){return true},addEventListener(t,f){listeners[t]=f;}};
- const form={querySelector(s){if(s.includes('ration_id'))return{value:rid};return locks[s.match(/name="([^"]+)/)[1]]},querySelectorAll(){return rows},prepend(){}};
+ const form={querySelector(s){if(s==='.ration-changebar')return {};if(s.includes('ration_id'))return{value:rid};return locks[s.match(/name="([^"]+)/)[1]]},querySelectorAll(){return rows},insertBefore(){}};
  const quick={value:''},buttons=items.map(item=>({dataset:{feedId:item.feed},addEventListener(t,f){this.click=f}}));
  const document={body:{dataset:{draftUser:'admin'}},readyState:'complete',getElementById(id){return id==='ration-bulk-form'?form:id==='quick-feed-form'?add:quick},querySelectorAll(){return buttons},createElement(){return{};}};
  vm.runInNewContext(script,{document,requestAnimationFrame:f=>f(),sessionStorage:{setItem(k,v){if(fail)throw Error('blocked');storage.set(k,v)},getItem:k=>storage.get(k),removeItem:k=>storage.delete(k)},Event:class{},alert(){},Date,Number,Array,JSON,Math});

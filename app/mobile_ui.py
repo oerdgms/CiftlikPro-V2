@@ -193,6 +193,8 @@ def enhance(document, title='', path='/', user='admin', login=False, extra=None)
     document = desktop_views.desktop_navigation(document, path, icon)
     document = document.replace('</head>', HEAD + '</head>', 1)
     document = document.replace('</head>', '<script src="/app-assets/search.js"></script></head>', 1)
+    if 'id="ration-workbench"' in document:
+        document = document.replace('</head>', '<link rel="stylesheet" href="/app-assets/feed-quantity.css"><script defer src="/app-assets/feed-quantity.js"></script></head>', 1)
     if path == '/reproduction-center':
         document = document.replace('</head>', '<link rel="stylesheet" href="/app-assets/reproduction.css"></head>', 1)
     # The smart form calls this existing UI controller before the footer script
@@ -349,7 +351,7 @@ def install(ns):
             return send_bytes(self, (ASSETS/'service-worker.js').read_bytes(), 'application/javascript', [('Service-Worker-Allowed','/')])
         if path.startswith('/app-assets/'):
             filename = path.removeprefix('/app-assets/')
-            allowed = {'import.js':'application/javascript','import.css':'text/css','login-preview.jpg':'image/jpeg','farms.js':'application/javascript','farms.css':'text/css','photo-retry.js':'application/javascript','pwa.css':'text/css','pwa.js':'application/javascript','apple-touch-icon.png':'image/png','icon-maskable-512.png':'image/png','dm-rate.css':'text/css','dm-rate.js':'application/javascript','milk-entry.css':'text/css','milk-entry.js':'application/javascript','finance-groups.css':'text/css','finance-groups.js':'application/javascript','search.js':'application/javascript','reproduction.css':'text/css','synchronization.css':'text/css','synchronization.js':'application/javascript','reference.css':'text/css','reference.js':'application/javascript','dairy.js':'application/javascript','shared.css':'text/css','shared.js':'application/javascript','mobile.css':'text/css','mobile.js':'application/javascript','icon.svg':'image/svg+xml','icon-192.png':'image/png','icon-512.png':'image/png','login.jpg':'image/jpeg','offline.html':'text/html; charset=utf-8'}
+            allowed = {'import.js':'application/javascript','import.css':'text/css','login-preview.jpg':'image/jpeg','farms.js':'application/javascript','farms.css':'text/css','photo-retry.js':'application/javascript','pwa.css':'text/css','pwa.js':'application/javascript','apple-touch-icon.png':'image/png','icon-maskable-512.png':'image/png','feed-quantity.js':'application/javascript','feed-quantity.css':'text/css','dm-rate.css':'text/css','dm-rate.js':'application/javascript','milk-entry.css':'text/css','milk-entry.js':'application/javascript','finance-groups.css':'text/css','finance-groups.js':'application/javascript','search.js':'application/javascript','reproduction.css':'text/css','synchronization.css':'text/css','synchronization.js':'application/javascript','reference.css':'text/css','reference.js':'application/javascript','dairy.js':'application/javascript','shared.css':'text/css','shared.js':'application/javascript','mobile.css':'text/css','mobile.js':'application/javascript','icon.svg':'image/svg+xml','icon-192.png':'image/png','icon-512.png':'image/png','login.jpg':'image/jpeg','offline.html':'text/html; charset=utf-8'}
             if filename not in allowed or not (ASSETS/filename).is_file():
                 return original_send_html(self, 'Dosya bulunamadı', 404)
             return send_bytes(self, (ASSETS/filename).read_bytes(), allowed[filename])

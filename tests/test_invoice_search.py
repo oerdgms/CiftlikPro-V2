@@ -8,7 +8,7 @@ class InvoiceSearch(unittest.TestCase):
 
     def test_pending_feeds_purchase_edit_and_stock(self):
         with mf.server.db() as c:
-            ids=[c.execute("select id from feed_catalog where name like ? and active=2",('CP Yem · '+code+'%',)).fetchone()[0] for code in ('5810','5711')]
+            ids=[c.execute("select id from feed_catalog where name like ? and active in (1,2)",('CP Yem · '+code+'%',)).fetchone()[0] for code in ('5810','5711')]
             def check_page(url):
                 html=self.request(url)[2].decode()
                 for term in ['attachInvoiceSearch(row)','CP Yem · 5810','CP Yem · 5711']:

@@ -224,8 +224,6 @@ def enhance_document(document,handler,ns):
     document=''.join(p if i%2 or not enabled else _TAG.sub(tag,p) for i,p in enumerate(parts))
     request_url=urlsplit(handler.path)
     request_query=parse_qs(request_url.query)
-    is_home=(request_url.path=='/' and request_query.get('app_view',[''])[0] not in ('modules','tasks')
-             and request_query.get('edit',[''])[0]!='1')
     path=request_url.path
     print_report=path in {'/health/tasks/print','/health/plans/print','/dashboard/tasks/print',
                           '/reproduction-center/print','/reports/animals/print'}
@@ -233,7 +231,7 @@ def enhance_document(document,handler,ns):
                        or (path=='/reports' and 'tab' in request_query)
                        or (path in {'/paddocks','/feeds','/milk-center'} and request_query.get('from_reports')==['1']))
     marker=''
-    if not print_report and not is_home:
+    if path=='/farm-profile':
         marker='<div id="cpEnterpriseBar" class="cp-enterprise-bar"><a href="/farms?farm='+fid+'"><small>Aktif işletme</small><strong>'+escape(farm['name'])+'</strong><span>Değiştir ›</span></a></div>'
     if return_to_reports:
         # Replace existing print-page return links with one common top action.
