@@ -2767,9 +2767,16 @@ def animal_financial_summary(c, rec, source='animal'):
     if str(rec['status'] or 'Aktif')!='Aktif' and rec['exit_date']:
         end_date=min(end_date,str(rec['exit_date'])[:10])
     if source=='animal':
-        rows=c.execute('''select distinct f.* from finance f left join finance_animals fa on fa.finance_id=f.id
-            where (f.animal_id=? or fa.animal_id=?) and f.tx_date<=? order by f.tx_date desc,f.id desc''',
-            (sid,sid,end_date)).fetchall()
+        # Both lookup paths use their own index. UNION counts a direct + linked
+        # transaction once. Read the owner IDs in the same SQLite snapshot.
+        rows=c.execute('''select f.*,
+            (select group_concat(fa.animal_id) from finance_animals fa
+             where fa.finance_id=f.id) as cp_owner_ids
+            from finance f where f.id in (
+                select id from finance where animal_id=? and tx_date<=?
+                union select finance_id from finance_animals where animal_id=?
+            ) and f.tx_date<=? order by f.tx_date desc,f.id desc''',
+            (sid,end_date,sid,end_date)).fetchall()
     else:
         rows=c.execute('select * from finance where calf_id=? and tx_date<=? order by tx_date desc,id desc',
                        (sid,end_date)).fetchall()
@@ -2778,7 +2785,7 @@ def animal_financial_summary(c, rec, source='animal'):
         item=dict(row);item['tx_type']=normalize_finance_type(item['category'],item['tx_type'])
         cents=financial_cents(item['amount'])
         if source=='animal':
-            owners={int(x['animal_id']) for x in c.execute('select animal_id from finance_animals where finance_id=?',(item['id'],)).fetchall()}
+            owners={int(value) for value in (item.pop('cp_owner_ids') or '').split(',') if value}
             if owners:
                 if item['animal_id']:owners.add(int(item['animal_id']))
                 owners=sorted(owners);base,remainder=divmod(cents,len(owners))
@@ -9671,9 +9678,8 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
                 elif life.get('code') in ('dry','closeup','birth_alert'):
                     extra=f'''<form method="post" action="/reproduction/dry-cancel" onsubmit="return confirm('Kuru durumu geri alınsın mı?')"><input type="hidden" name="animal_id" value="{r['animal_id']}"><input type="hidden" name="return_to" value="{h(return_to)}"><button class="btn alt">↩ Kuru Durumunu Geri Al</button></form>'''
                 loss=f"""<details class="cp-loss"><summary>Gebelik kaybı bildir</summary><form method="post" action="/reproduction-status" onsubmit="return confirm('Bu gebelik atık olarak kapatılsın mı?')"><input type="hidden" name="id" value="{r['id']}"><input type="hidden" name="return_to" value="{h(return_to)}"><input type="hidden" name="pregnancy_result" value="Atık"><label>Atık tarihi <input required type="date" name="loss_date" value="{today}" max="{today}" min="{h(r['insemination_date'])}"></label><button class="btn alt">Gebelik Kaybı (Atık) Kaydet</button></form></details>"""
-                extra=('<button type="button" class="cp-dry-toggle" aria-label="Diğer işlemler" aria-expanded="false" '
-                       """onclick="var f=this.nextElementSibling; f.hidden=!f.hidden; if(f.hidden) f.querySelectorAll('details').forEach(d=>d.open=false); this.setAttribute('aria-expanded',String(!f.hidden))">⋯</button>"""
-                       + '<div class="cp-extra-actions" hidden>'+extra+vaccine_editors[r['id']]+loss+'</div>')
+                extra=(f'<button type="button" class="preg-trigger" data-tag="{h(r["tag"])}" aria-haspopup="dialog" aria-expanded="false">İşlemler</button>'
+                       + '<div class="cp-extra-actions" hidden>'+vaccine_editors[r['id']]+extra+loss+'</div>')
                 pregnancy_actions[int(r['animal_id'])]=birth_link(r)+extra
                 pregnant_cards.append(repro_card(r,f"Tahmini doğum {fmt_date(r['due_date'])}",f"{max(0,days)} gün kaldı",pregnancy_actions[int(r["animal_id"])],str(r['animal_id'])==selected_id,due_days=days))
             negative_cards=[repro_card(r,f"Son kontrol {fmt_date(r['insemination_date'])}",'Gebe Değil',quick_result_button(r),str(r['animal_id'])==selected_id) for days,r in negative_stage]
@@ -9850,6 +9856,7 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
                 all_rows=c.execute('''select i.*,a.tag,a.nickname,a.pregnancy_source from inseminations i join animals a on a.id=i.animal_id order by a.tag,i.attempt,i.insemination_date''').fetchall()
                 estrus_context=c.execute('select * from estrus_records where id=? and animal_id=?',(estrus_id,aid)).fetchone() if estrus_id and aid else None
                 active_pregnancy_ids=set(active_pregnancy_records(c))
+                focus=c.execute("select id,tag,nickname from animals where id=? and gender='Dişi'",(aid,)).fetchone() if aid else None
             grouped={}
             for r in all_rows:grouped.setdefault(r['animal_id'],[]).append(r)
             waiting=sum(1 for records in grouped.values() if str(records[-1]['pregnancy_result'] or '').strip().lower() in ('bekleniyor',''))
@@ -9872,19 +9879,8 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
                 elif result.strip().lower()=='negatif':badge='<span class="status-badge status-neg">Gebe Değil</span>'
                 elif result.strip().lower()=='bekleniyor':badge='<span class="status-badge status-wait">Kontrol Bekliyor</span>'
                 else:badge='<span class="status-badge status-unknown">Belirsiz</span>'
-                hist=[]
-                for rec in reversed(records):
-                    rr=str(rec['pregnancy_result'] or 'Belirsiz')
-                    if is_pregnant_value(rr):
-                        external=str(rec['pregnancy_source'] or '').startswith('Satın Alındığında Gebe')
-                        rb='<span class="status-badge status-preg">'+('Gebe · Dışarıdan' if external else 'Gebe')+'</span>'
-                    elif rr.strip().lower()=='negatif':rb='<span class="status-badge status-neg">Gebe Değil</span>'
-                    elif rr.strip().lower()=='bekleniyor':rb='<span class="status-badge status-wait">Kontrol Bekliyor</span>'
-                    else:rb='<span class="status-badge status-unknown">Belirsiz</span>'
-                    hist.append(f'''<tr><td>{rec["attempt"]}. deneme</td><td>{h(fmt_date(rec["insemination_date"]))}<div class="mut" style="margin-top:4px">🐂 {h(rec['bull_tag']) or 'Küpe yok'}{(' · '+h(rec['bull_name'])) if rec['bull_name'] else ''}<br>👤 {h(rec['inseminator']) or 'Tohumlayan belirtilmedi'}</div></td><td>{rb}</td><td>{h(fmt_date(rec["due_date"])) or '—'}</td><td><div class="row-actions"><a class="btn alt compact-btn" href="/insemination-edit?id={rec['id']}">✏️ Düzenle</a><form method="post" action="/insemination-delete" class="inline-form" onsubmit="return confirm('Bu tohumlama kaydı silinsin mi?')"><input type="hidden" name="id" value="{rec['id']}"><button class="btn red compact-btn">Sil</button></form></div></td></tr>''')
-                history=''.join(hist)
                 status_sort=('1' if is_pregnant_value(result) else '2' if result.strip().lower()=='bekleniyor' else '3' if result.strip().lower()=='negatif' else '4')
-                latest_rows.append(f'''<tr class="data-row" data-animal="{h((str(latest['tag'] or '')+' '+str(latest['nickname'] or '')).lower())}" data-attempt="{int(latest['attempt'] or 0)}" data-insem="{h(latest['insemination_date'] or '')}" data-status="{status_sort}" data-due="{h(latest['due_date'] or '')}" data-history="{len(records)}"><td><a class="taglink" href="/animal?id={animal_id}">{h(latest['tag'])}</a><div class="mut">{h(latest['nickname'])}</div></td><td>{latest['attempt']}. Deneme</td><td>{h(fmt_date(latest['insemination_date']))}<div class="mut" style="margin-top:4px">🐂 {h(latest['bull_tag']) or 'Küpe yok'}{(' · '+h(latest['bull_name'])) if latest['bull_name'] else ''}<br>👤 {h(latest['inseminator']) or 'Tohumlayan belirtilmedi'}</div></td><td>{badge}</td><td>{h(fmt_date(latest['due_date'])) or '—'}</td><td><details><summary>Geçmiş ({len(records)})</summary><div style="overflow:auto"><table class="insem-history"><tr><th>Deneme</th><th>Tarih</th><th>Sonuç</th><th>Tahmini Doğum</th><th>İşlem</th></tr>{history}</table></div></details></td></tr>''')
+                latest_rows.append(f'''<tr class="data-row" data-animal="{h((str(latest['tag'] or '')+' '+str(latest['nickname'] or '')).lower())}" data-attempt="{int(latest['attempt'] or 0)}" data-insem="{h(latest['insemination_date'] or '')}" data-status="{status_sort}" data-due="{h(latest['due_date'] or '')}" data-history="{len(records)}"><td><a class="taglink" href="/animal?id={animal_id}">{h(latest['tag'])}</a><div class="mut">{h(latest['nickname'])}</div></td><td>{latest['attempt']}. Deneme</td><td>{h(fmt_date(latest['insemination_date']))}<div class="mut" style="margin-top:4px">🐂 {h(latest['bull_tag']) or 'Küpe yok'}{(' · '+h(latest['bull_name'])) if latest['bull_name'] else ''}<br>👤 {h(latest['inseminator']) or 'Tohumlayan belirtilmedi'}</div></td><td>{badge}</td><td>{h(fmt_date(latest['due_date'])) or '—'}</td><td><a class="btn alt compact-btn" href="/inseminations?animal={animal_id}">Geçmiş ({len(records)})</a></td></tr>''')
             table_rows=''.join(latest_rows)
             estrus_info=''
             if estrus_context:
@@ -9893,10 +9889,44 @@ body:has(.workbench-shell) #ration-workbench{{margin-top:0!important}}
                     estrus_info=f'<div class="flash">🌸 Bu hayvan Kızgınlık Takibi ekranından gönderildi. Beklenen pencere: <b>{fmt_date(es.isoformat())} – {fmt_date(ee.isoformat())}</b>. Tohumlama gerçekleştiğinde tarihi seçip kaydedin.</div>'
                 except Exception:
                     estrus_info='<div class="flash">🌸 Bu hayvan Kızgınlık Takibi ekranından gönderildi.</div>'
+            if aid:
+                if not focus:
+                    return self.redirect('/inseminations','Dişi hayvan kaydı bulunamadı.')
+                key=focus['id']
+                records=sorted(grouped.get(key,[]),key=lambda x:(x['insemination_date'] or '',x['id']),reverse=True)
+                cards=[]
+                for row in records:
+                    fields=[('Tohumlama',fmt_date(row['insemination_date'])),('Sonuç',row['pregnancy_result']),
+                            ('Tahmini doğum',fmt_date(row['due_date'])),('Boğa küpesi',row['bull_tag']),
+                            ('Boğa adı',row['bull_name']),('Tohumlayan',row['inseminator'])]
+                    values=''.join(f'<div><span class="mut">{label}</span><br><b>{h(value) or "—"}</b></div>' for label,value in fields)
+                    cards.append(f'''<article class="card"><h3>{row['attempt']}. deneme</h3><div class="cp-attempt-values">{values}</div>
+                        <div class="cp-attempt-links"><a class="btn alt" href="/insemination-edit?id={row['id']}">Düzenle</a>
+                        <form method="post" action="/insemination-delete" onsubmit="return confirm('Bu tohumlama kaydı silinsin mi?')">
+                        <input type="hidden" name="id" value="{row['id']}"><button class="btn red">Sil</button></form></div></article>''')
+                entry=''
+                if key in active_pregnancy_ids:
+                    entry='<p class="flash">Gebe · Doğum bekleniyor. Yeni tohumlama girişi kapalı.</p>'
+                elif selected:
+                    entry=f'''<div class="card"><h2>Yeni Tohumlama · {h(selected['tag'])}</h2>
+                        <form method="post" action="/inseminations" class="form">
+                        <input type="hidden" name="animal_id" value="{key}">
+                        <input type="hidden" name="estrus_id" value="{h(estrus_id if estrus_context else '')}">
+                        <label>Tohumlama Tarihi<input id="inseminationDate" type="date" name="insemination_date" required max="{date.today().isoformat()}"><div id="futureWarning" class="future-warning">Gelecek tarihli tohumlama kaydı girilemez.</div></label><label>Baba Küpe / Boğa No<input name="bull_tag" maxlength="80" placeholder="Örn. TR-BOGA-123"></label><label>Boğa Adı<input name="bull_name" maxlength="120" placeholder="Kullanılan boğanın adı"></label><label>Tohumlayan<input name="inseminator" maxlength="120" placeholder="Veteriner / teknisyen / kişi"></label><label>İlk Durum<div class="attempt-preview">Kontrol Bekliyor</div><input type="hidden" name="pregnancy_result" value="Bekleniyor"></label><div class="full"><button class="btn">💾 Tohumlamayı Kaydet</button></div></form></div>'''
+                history=''.join(cards) or '<p class="card">Henüz tohumlama kaydı yok.</p>'
+                body=f'''<style>.cp-attempt-values{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:14px;overflow-wrap:anywhere}}
+                    .cp-attempt-links{{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}}
+                    .cp-attempt-links form{{margin:0}}.cp-attempt-list{{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}}</style>
+                    <h1>Tohumlama İşlemleri</h1><h2>{h(focus['tag'])} {h(focus['nickname'])}</h2>
+                    <nav class="cp-attempt-links"><a class="btn alt" href="/animal?id={key}">← Hayvan Kartı</a>
+                    <a class="btn alt" href="/inseminations">Üreme Takip Merkezi</a></nav>
+                    <section class="cp-attempt-list">{estrus_info}{entry}<h2>Tohumlama Geçmişi ({len(records)})</h2>{history}</section>'''
+                return self.send_html(page('Tohumlama İşlemleri',body,'/inseminations',u,msg))
+            entry_form=f'''<div class="card"><h2>Yeni Tohumlama</h2><form id="inseminationForm" method="post" action="/inseminations" class="form"><input type="hidden" name="estrus_id" value="{h(estrus_id if estrus_context else '')}"><label>Dişi Hayvan<div class="animal-picker"><input id="inseminationAnimalSearch" value="{h(selected_label)}" placeholder="Küpe veya takma ad yazın..." autocomplete="off" inputmode="search" required><div id="inseminationAnimalSuggestions" class="animal-suggestions" role="listbox" aria-label="Eşleşen dişi hayvanlar"></div></div><datalist id="inseminationAnimalOptions">{picker_options}</datalist><input type="hidden" id="inseminationAnimalId" name="animal_id" value="{h(aid if selected else '')}"><div class="animal-picker-note">Küpe veya takma ad yazın; eşleşen hayvanlar anında aşağıda görünür.</div></label><label>Deneme<div id="attemptPreview" class="attempt-preview">{(str(next_attempts[selected['id']])+'. Deneme') if selected else 'Hayvan seçildiğinde otomatik belirlenecek'}</div></label><label>Tohumlama Tarihi<input id="inseminationDate" type="date" name="insemination_date" required max="{date.today().isoformat()}"><div id="futureWarning" class="future-warning">Gelecek tarihli tohumlama kaydı girilemez.</div></label><label>Baba Küpe / Boğa No<input name="bull_tag" maxlength="80" placeholder="Örn. TR-BOGA-123"></label><label>Boğa Adı<input name="bull_name" maxlength="120" placeholder="Kullanılan boğanın adı"></label><label>Tohumlayan<input name="inseminator" maxlength="120" placeholder="Veteriner / teknisyen / kişi"></label><label>İlk Durum<div class="attempt-preview">Kontrol Bekliyor</div><input type="hidden" name="pregnancy_result" value="Bekleniyor"></label><div class="full"><button class="btn">💾 Tohumlamayı Kaydet</button></div></form></div>'''
             body=f'''<div class="insem-head"><div><h1>🐄 Üreme Takip Merkezi</h1><div class="mut">Tohumlama kayıtlarını hayvan bazında yönetin, gebelik sonucunu güncelleyin.</div></div></div>
             {estrus_info}
             <div class="grid insem-stats"><div class="card stat metric blue">Kontrol Bekleyen<b>{waiting}</b><small>Son kaydı sonuç bekleyen</small></div><div class="card stat metric green">Gebe<b>{pregnant}</b><small>Son sonucu pozitif olan</small></div><div class="card stat metric orange">3. Denemede<b>{third_attempt}</b><small>Yakın takip gereken</small></div><div class="card stat metric purple">Bu Ay Tohumlanan<b>{this_month}</b><small>{date.today().strftime('%m/%Y')}</small></div></div>
-            <div class="card"><h2>Yeni Tohumlama</h2><form id="inseminationForm" method="post" action="/inseminations" class="form"><input type="hidden" name="estrus_id" value="{h(estrus_id if estrus_context else '')}"><label>Dişi Hayvan<div class="animal-picker"><input id="inseminationAnimalSearch" value="{h(selected_label)}" placeholder="Küpe veya takma ad yazın..." autocomplete="off" inputmode="search" required><div id="inseminationAnimalSuggestions" class="animal-suggestions" role="listbox" aria-label="Eşleşen dişi hayvanlar"></div></div><datalist id="inseminationAnimalOptions">{picker_options}</datalist><input type="hidden" id="inseminationAnimalId" name="animal_id" value="{h(aid if selected else '')}"><div class="animal-picker-note">Küpe veya takma ad yazın; eşleşen hayvanlar anında aşağıda görünür.</div></label><label>Deneme<div id="attemptPreview" class="attempt-preview">{(str(next_attempts[selected['id']])+'. Deneme') if selected else 'Hayvan seçildiğinde otomatik belirlenecek'}</div></label><label>Tohumlama Tarihi<input id="inseminationDate" type="date" name="insemination_date" required max="{date.today().isoformat()}"><div id="futureWarning" class="future-warning">Gelecek tarihli tohumlama kaydı girilemez.</div></label><label>Baba Küpe / Boğa No<input name="bull_tag" maxlength="80" placeholder="Örn. TR-BOGA-123"></label><label>Boğa Adı<input name="bull_name" maxlength="120" placeholder="Kullanılan boğanın adı"></label><label>Tohumlayan<input name="inseminator" maxlength="120" placeholder="Veteriner / teknisyen / kişi"></label><label>İlk Durum<div class="attempt-preview">Kontrol Bekliyor</div><input type="hidden" name="pregnancy_result" value="Bekleniyor"></label><div class="full"><button class="btn">💾 Tohumlamayı Kaydet</button></div></form></div>
+            {entry_form}
             <div class="card" style="margin-top:14px"><h2>Hayvan Bazında Tohumlama Geçmişi</h2><p class="mut">Her hayvan tek satırda gösterilir. “Geçmiş” bağlantısından tüm denemeleri açabilir ve kayıtları düzenleyebilirsiniz.</p><div class="insem-search" style="margin:12px 0 14px"><input id="inseminationLiveSearch" type="search" placeholder="Kayıtlarda küpe veya takma ad ara..." autocomplete="off"><button type="button" class="btn alt live-clear" onclick="document.getElementById('inseminationLiveSearch').value='';document.getElementById('inseminationLiveSearch').dispatchEvent(new Event('input'))">Temizle</button></div><div id="insemEmpty" class="insem-empty">Eşleşen kayıt bulunamadı.</div><div style="overflow:auto"><table id="inseminationLiveTable" class="insem-table sortable-insem"><thead><tr><th><button type="button" class="sort-head" data-sort="animal">Hayvan <span>↕</span></button></th><th><button type="button" class="sort-head" data-sort="attempt">Son Deneme <span>↕</span></button></th><th><button type="button" class="sort-head active" data-sort="insem" data-dir="desc">Son Tohumlama <span>↓</span></button></th><th><button type="button" class="sort-head" data-sort="status">Durum <span>↕</span></button></th><th><button type="button" class="sort-head" data-sort="due">Tahmini Doğum <span>↕</span></button></th><th><button type="button" class="sort-head" data-sort="history">Geçmiş / İşlem <span>↕</span></button></th></tr></thead><tbody>{table_rows}</tbody></table></div></div>
             <script>
             document.addEventListener('DOMContentLoaded',function(){{
@@ -16432,21 +16462,12 @@ HOTFIX122BN_OUTPUT=r"""
    const wrap=document.createElement('span');wrap.className='bn-output-actions';
    wrap.innerHTML='<a id="bnReproPdf" class="btn alt" target="_blank">📄 PDF</a><a id="bnReproPrint" class="btn alt" target="_blank">🖨 Yazdır</a>';host.appendChild(wrap);
    function sync(){const u=new URL(location.href),q=new URLSearchParams();q.set('stage',u.searchParams.get('stage')||'all');const s=document.getElementById('reproSearch'),p=document.getElementById('reproPaddock');if(s&&s.value.trim())q.set('search',s.value.trim());if(p&&p.value)q.set('paddock',p.value);document.getElementById('bnReproPdf').href='/reproduction-center.pdf?'+q;document.getElementById('bnReproPrint').href='/reproduction-center/print?'+q;}
-   const mobile=matchMedia('(max-width:900px)'),menu=document.createElement('details');
+   const menu=document.createElement('details');
    menu.className='cp-repro-more';
    menu.innerHTML='<summary>Diğer işlemler</summary><div class="cp-repro-more-links"></div>';
    const secondary=[...host.children].filter(el=>el===wrap || el.matches('a.cp-repro-sync,a[href^="/reproduction-settings"]'));
-   const slots=secondary.map(el=>{const slot=document.createComment('repro-action');el.before(slot);return slot;});
-   function layout(){
-    if(mobile.matches){
-     host.classList.add('cp-repro-actions-compact');host.append(menu);
-     menu.lastElementChild.append(...secondary);
-    }else{
-     secondary.forEach((el,i)=>slots[i].after(el));menu.remove();menu.open=false;
-     host.classList.remove('cp-repro-actions-compact');
-    }
-   }
-   mobile.addEventListener('change',layout);layout();
+   host.classList.add('cp-repro-actions-compact');host.append(menu);
+   menu.lastElementChild.append(...secondary);
    document.addEventListener('click',e=>{if(e.target.closest('[data-repro-filter]'))setTimeout(sync,0)});document.getElementById('reproSearch')?.addEventListener('input',sync);document.getElementById('reproPaddock')?.addEventListener('change',sync);sync();
   }
  }

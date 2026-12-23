@@ -1,11 +1,11 @@
 {
   "app": "CiftlikPro",
-  "version": "2.0.130",
-  "build": "AppEdition2.0.130-DuveGecisi",
+  "version": "2.0.138",
+  "build": "AppEdition2.0.138-HayvanKartiHiz",
   "channel": "pilot-preparation",
   "baseline": "2.0.41",
   "core_version": "3.9.23 DEV4 Hotfix1.22cr",
-  "cache_name": "ciftlikpro-app-edition-2.0.130",
-  "setup_file": "CiftlikPro_Enterprise_V3_9_23_DEV4_AppEdition_2_0_130_Setup.exe",
-  "artifact_name": "CiftlikPro-Enterprise-V3.9.23-DEV4-AppEdition-2.0.130-Windows-Setup"
+  "cache_name": "ciftlikpro-app-edition-2.0.138",
+  "setup_file": "CiftlikPro_Enterprise_V3_9_23_DEV4_AppEdition_2_0_138_Setup.exe",
+  "artifact_name": "CiftlikPro-Enterprise-V3.9.23-DEV4-AppEdition-2.0.138-Windows-Setup"
 }

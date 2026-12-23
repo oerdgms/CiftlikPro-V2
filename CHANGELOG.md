@@ -1,3 +1,37 @@
+## 2.0.138 – Hayvan kartı ve besi listesi
+
+Hayvan kartının iki görünümü aynı istekte hesaplanan mali özeti paylaşır. Yeni istekte veriler yeniden okunur. Finans hareketleri ve ortak giderlerin bağlı olduğu hayvanlar tek sorguda alınır. Kuruş dağıtımı ve satış tarihinden sonraki kayıtları eleme kuralları korunur.
+
+Yavaş isteklerde finans, mobil kart, masaüstü kartı, görsel bağlantıları, sıkıştırma ve yanıt gönderimi ayrı ölçülür. Bazı süreler iç içedir. Örneğin finans özeti, bakım ve yem hesabını da içerir.
+
+## 2.0.137 – Masaüstü Üreme Merkezi
+
+Aşama filtreleri iki sırada gösterilir. Arama ve padok seçimi, açılır hayvan grupları ve İşlemler menüsü tek ekranda kullanılabilir.
+
+## 2.0.136 – Tohumlama Geçmişi
+
+Düzenle ve Sil masaüstünde kayıt bilgilerinin sağında, mobilde deneme başlığının yanında yer alır.
+
+## 2.0.135 – Mobil işlem simgesi
+
+Besi Performansı kartlarında yalnızca dört kareli düğme görünür. Padok kartlarındaki tekrarlanan işlem etiketi kaldırıldı.
+
+## 2.0.134 – Besi Performansı
+
+Mobilde küpe ve İşlemler düğmesi aynı satıra hizalandı. Uzun küpe ve padok bilgilerinde başlık yüksekliği otomatik ayarlanır.
+
+## 2.0.133 – Ortak işlem panelleri
+
+Gebelik panelindeki simgeli kutucuklar Sağlık Merkezi, sürü, padok, besi, finans, yem ve tarım listelerinde de kullanılır. Mobilde panel alttan açılır. Masaüstünde ekranın ortasında görünür. Mobil hayvan kartı ve Üreme Merkezi'nin diğer işlemleri aynı tasarımı kullanır. Silme onayları ve kayıt formları korunur.
+
+## 2.0.132 – Gebelik işlemleri
+
+Doğum Ekle yanındaki İşlemler düğmesi simgeli gebelik panelini açar.
+
+## 2.0.131 – Tohumlama işlemleri
+
+Hayvan kartı ve Geçmiş bağlantısı tek hayvanın kayıtlarını ayrı sayfada gösterir.
+
 ## 2.0.130 – Düve geçişi
 
 10 ayını dolduran dişi buzağılar yetişkin karta geçerken düve durumu atanır. Daha önce geçiş yapan uygun, durumu girilmemiş kayıtlar da kontrol edilir.

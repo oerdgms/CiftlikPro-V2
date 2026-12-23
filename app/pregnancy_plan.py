@@ -20,7 +20,7 @@ def settings(c):
     <div id="pvCustom" {'' if b=='custom' else 'hidden'}><label>Ürün adı<input name="pv_name" maxlength="60" value="{escape(p)}"></label>
     <label>İlk hatırlatma (doğuma kalan gün)<input type="number" name="pv_lead" value="{n}"></label>
     <label>İkinci hatırlatma (ilkinden kaç gün sonra, tek doz için 0)<input type="number" name="pv_gap" value="{g}"></label></div>
-    <p class="mut">Değişiklik mevcut gebelikleri etkilemez. Mevcut planı Gebe kartındaki ⋯ menüsünden kontrol edin.</p></div>"""
+    <p class="mut">Değişiklik mevcut gebelikleri etkilemez. Mevcut planı Gebe kartındaki İşlemler menüsünden kontrol edin.</p></div>"""
 
 def save(c,f,active):
     b=f['pv']
@@ -148,7 +148,7 @@ def task(c,r,due,today):
     if code in doses:return
     if (review and label=='2. doz') or (not review and today>end):
         label='Aralık dışında · Veteriner değerlendirmesi';review=True;target=min(today,target)
-    detail='Üreme → Gebe → ⋯ → Aşı planı' if review else ('Uygulama: '+start.strftime('%d/%m/%Y')+(' – '+end.strftime('%d/%m/%Y') if start!=end else ''))
+    detail='Üreme → Gebe → İşlemler → Aşı planı' if review else ('Uygulama: '+start.strftime('%d/%m/%Y')+(' – '+end.strftime('%d/%m/%Y') if start!=end else ''))
     return dict(title=name+' · '+label,detail=detail,code='review' if review else code,
                 ready=not review and start<=today<=end,task_date=target.isoformat(),end=end.isoformat())
 

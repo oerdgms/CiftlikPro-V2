@@ -124,7 +124,10 @@
       const link = event.target.closest('a[data-cp-state-url],a[data-cp-state-step],a[href^="/animal-edit?"],a[href^="/calf-edit?"]');
       if (!link || !isPlainClick(event)) return;
       if (link.hasAttribute('data-cp-state-step') && !dialog?.contains(link)) return;
-      event.preventDefault();open(link.href,link);
+      event.preventDefault();
+      const owner=link.closest('.cp-panel-host')?.querySelector('.cp-panel-open')
+        || link.closest('.cp-existing-actions')?.closest('tr')?.querySelector('.cp-row-toggle');
+      open(link.href,owner || link);
     });
     document.addEventListener('submit', event => {
       if (!event.target.matches('.cp-state-form')) return;

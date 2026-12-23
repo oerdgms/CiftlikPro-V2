@@ -13,6 +13,10 @@ ROUTES = frozenset(('/', '/all-animals', '/animals', '/males', '/calves', '/anim
     '/archive/sold', '/archive/slaughtered', '/archive/lost'))
 
 INDEXES = (
+    'CREATE INDEX IF NOT EXISTS idx_card_health_by_day ON health(animal_id,applied_date DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_card_photos_by_day ON animal_photos(animal_id,created_at DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_card_estimates_by_day ON weight_estimates(animal_id,measure_date DESC)',
+    'CREATE INDEX IF NOT EXISTS idx_card_feed_price ON feed_prices(feed_id,effective_date DESC,id DESC)',
     'CREATE INDEX IF NOT EXISTS idx_page_ration_history ON ration_item_history(ration_id,feed_id,effective_date DESC,id DESC)',
     'CREATE INDEX IF NOT EXISTS idx_page_ration_dates ON ration_item_history(ration_id,effective_date)',
     'CREATE INDEX IF NOT EXISTS idx_page_pad_history ON paddock_history(animal_source,animal_id,moved_at,id)',
@@ -90,6 +94,17 @@ def _reuse(name, original, connection_first=True):
     return read
 
 
+def card_finance(connection, record, source, calculate):
+    # Desktop and phone fragments of one HTML response share one calculation.
+    # Never use the snapshot for writes, other records, or another request.
+    state = _request.get()
+    if state and state.get('animal_card') and source == 'animal':
+        saved = state.get('card_finance')
+        if saved and saved[0] == dict(record):
+            return saved[1]
+    return calculate(connection, record, source)
+
+
 def install(ns):
     if ns.get('_performance_speed_installed'):
         return
@@ -113,6 +128,16 @@ def install(ns):
     for name in ('current_feed_price','feed_stock_kg'):
         ns[name] = _reuse(name, ns[name], connection_first='second')
     app = ns['App']
+    calculate = ns['animal_financial_summary']
+
+    @wraps(calculate)
+    def summary(c, rec, source='animal'):
+        result = calculate(c, rec, source)
+        state = _request.get()
+        if state and state.get('animal_card') and source == 'animal':
+            state['card_finance'] = (dict(rec), result)
+        return result
+    ns['animal_financial_summary'] = summary
     original_get = app.do_GET
 
     @wraps(original_get)
@@ -121,6 +146,7 @@ def install(ns):
             return original_get(handler)
         with request_reads() as state:
             if state is not None:
+                state['animal_card'] = urlparse(handler.path).path == '/animal'
                 state['bulk_weights'] = urlparse(handler.path).path == '/performance'
             return original_get(handler)
     app.do_GET = do_GET

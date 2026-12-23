@@ -295,20 +295,17 @@
         window.cpOpenAnimalState?.(`/animal-events?source=${source}&id=${sid}`,document.activeElement);
       }
       function more() {
-        const content=document.createElement('section');content.className='cp-state-content';
-        const hasRepro = !!$('[data-ref-section=reproduction]',root);
-        const choice=(url,title,note,kind,tone,attrs='')=>`<a class="cp-state-choice" href="${url}" ${attrs}><span class="cp-state-icon cp-state-${tone}">${icon(kind)}</span><span><b>${title}</b><small>${note}</small></span>${icon('chevron')}</a>`;
-        const links=choice(`/${source}-edit?id=${sid}`,'Hayvan bilgilerini düzenle','Kimlik, küpe ve temel bilgiler','edit','slate')
-          +(hasRepro ? choice(`/dairy-status?animal=${sid}`,'Laktasyon durumunu düzenle','Sağmal, kuru veya düve durumu','milk','green')+choice(`/reproduction-center?animal=${sid}`,'Üreme / gebelik durumunu güncelle','Tohumlama ve gebelik kayıtları','heart','pink') : '')
-          +choice('#operations','Satış / zayiat işlemleri','Satış, kesim veya kayıp kaydı','finance','blue','data-ref-state-sale')
-          +choice('#operations','Hayvan kaydını sil','Silme seçeneklerini ve onayı aç','close','red','data-ref-state-delete')
-          +(source==='animal' ? choice(`/animal/print?id=${sid}`,'Hayvan kartını yazdır','Kimlik ve kayıtları görüntüle','reports','slate') : '');
-        content.innerHTML='<div class="cp-state-handle" aria-hidden="true"></div><header class="cp-state-head"><div><h2 id="cpStateTitle">Hayvan İşlemleri</h2></div><button type="button" class="cp-state-cancel" data-cp-state-close>Vazgeç</button></header><div class="cp-state-subject"><span class="cp-state-subject-icon">'+icon('animals')+'</span><div><b></b><small></small></div></div><div class="cp-state-body"><nav class="cp-state-choices" aria-label="Hayvan işlemleri">'+links+'</nav></div>';
-        $('.cp-state-subject b',content).textContent=$('.cp-ref-profile h1',root).textContent;
-        $('.cp-state-subject small',content).textContent=$$('.cp-ref-profile .cp-ref-badge',root).map(b=>b.textContent).join(' · ');
-        window.cpOpenAnimalMenu(content,document.activeElement);
-        $('[data-ref-state-sale]',content).addEventListener('click',e=>{e.preventDefault();window.cpCloseAnimalPanel();select('operations');});
-        $('[data-ref-state-delete]',content).addEventListener('click',e=>{e.preventDefault();window.cpCloseAnimalPanel();select('operations');$('.cp-ref-delete',root).open=true;});
+        const choices=[];
+        const link=(url,title,note)=>choices.push([title,()=>location.assign(url),note]);
+        link(`/${source}-edit?id=${sid}`,'Hayvan bilgilerini düzenle','Kimlik, küpe ve temel bilgiler');
+        if ($('[data-ref-section=reproduction]',root)) {
+          link(`/dairy-status?animal=${sid}`,'Laktasyon durumunu düzenle','Sağmal, kuru veya düve durumu');
+          link(`/reproduction-center?animal=${sid}`,'Üreme / gebelik durumunu güncelle','Tohumlama ve gebelik kayıtları');
+        }
+        choices.push(['Satış / zayiat işlemleri',()=>select('operations'),'Satış, kesim veya kayıp kaydı']);
+        if(source==='animal') link(`/animal/print?id=${sid}`,'Hayvan kartını yazdır','Kimlik ve kayıtları görüntüle');
+        choices.push(['Hayvan kaydını sil',()=>{select('operations');$('.cp-ref-delete',root).open=true},'Silme seçeneklerini ve onayı aç']);
+        window.cpAnimalActions($('#cpAnimalMore'),$('.cp-ref-profile h1',root).textContent,choices);
       }
       $('#cpAnimalMore')?.addEventListener('click',more);
       function openHash() {

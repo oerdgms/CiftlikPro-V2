@@ -192,11 +192,11 @@ def enhance(document, title='', path='/', user='admin', login=False, extra=None)
     document = re.sub(r'<body([^>]*)>', body_tag, document, count=1)
     document = desktop_views.desktop_navigation(document, path, icon)
     document = document.replace('</head>', HEAD + '</head>', 1)
-    document = document.replace('</head>', '<script src="/app-assets/search.js"></script></head>', 1)
+    document = document.replace('</head>', '<script src="/app-assets/search.js"></script><link rel="stylesheet" href="/app-assets/action-panels.css"><script defer src="/app-assets/pregnancy-actions.js"></script></head>', 1)
     if 'id="ration-workbench"' in document:
         document = document.replace('</head>', '<link rel="stylesheet" href="/app-assets/feed-quantity.css"><script defer src="/app-assets/feed-quantity.js"></script></head>', 1)
     if path == '/reproduction-center':
-        document = document.replace('</head>', '<link rel="stylesheet" href="/app-assets/reproduction.css"></head>', 1)
+        document = document.replace('</head>', '<link rel="stylesheet" href="/app-assets/reproduction.css"><script defer src="/app-assets/repro-desktop.js"></script></head>', 1)
     # The smart form calls this existing UI controller before the footer script
     # defines it. Hoist its exact definition; no record or pregnancy rule changes.
     if 'id="smartAnimalForm"' in document:
@@ -263,6 +263,10 @@ def install(ns):
     original_get = app.do_GET
     original_post = app.do_POST
     original_send_html = app.send_html
+    from request_diagnostics import measured
+    compress_html = measured('HTML sıkıştırma', gzip.compress)
+    send_compressed = measured('yanıt gönderme', send_response_bytes)
+    send_plain = measured('yanıt gönderme', original_send_html)
     def send_html(self, document, status=200, headers=None):
         path = urlparse(self.path).path
         _cp_send_t0 = time.perf_counter() if path == '/' else None
@@ -313,11 +317,11 @@ def install(ns):
         # Compress negotiated responses, including authenticated pages; no page cache.
         if accepts_gzip(self) and len(document) > 1024:
             _cp_zip_t0 = time.perf_counter() if path == '/' else None
-            payload = gzip.compress(document.encode('utf-8'), compresslevel=5)
+            payload = compress_html(document.encode('utf-8'), compresslevel=5)
             if path == '/': print(f'[PERF] Dashboard gzip: {time.perf_counter()-_cp_zip_t0:.3f} sn')
-            send_response_bytes(self, payload, 'text/html; charset=utf-8', status, [('Content-Encoding','gzip'),('Vary','Accept-Encoding'),('Cache-Control','no-store'),*(headers or [])])
+            send_compressed(self, payload, 'text/html; charset=utf-8', status, [('Content-Encoding','gzip'),('Vary','Accept-Encoding'),('Cache-Control','no-store'),*(headers or [])])
         else:
-            original_send_html(self, document, status, headers)
+            send_plain(self, document, status, headers)
         if path == '/': print(f'[PERF] Dashboard response yazma: {time.perf_counter()-_cp_send_t0:.3f} sn')
     def do_GET(self):
         path = urlparse(self.path).path
@@ -351,7 +355,7 @@ def install(ns):
             return send_bytes(self, (ASSETS/'service-worker.js').read_bytes(), 'application/javascript', [('Service-Worker-Allowed','/')])
         if path.startswith('/app-assets/'):
             filename = path.removeprefix('/app-assets/')
-            allowed = {'import.js':'application/javascript','import.css':'text/css','login-preview.jpg':'image/jpeg','farms.js':'application/javascript','farms.css':'text/css','photo-retry.js':'application/javascript','pwa.css':'text/css','pwa.js':'application/javascript','apple-touch-icon.png':'image/png','icon-maskable-512.png':'image/png','feed-quantity.js':'application/javascript','feed-quantity.css':'text/css','dm-rate.css':'text/css','dm-rate.js':'application/javascript','milk-entry.css':'text/css','milk-entry.js':'application/javascript','finance-groups.css':'text/css','finance-groups.js':'application/javascript','search.js':'application/javascript','reproduction.css':'text/css','synchronization.css':'text/css','synchronization.js':'application/javascript','reference.css':'text/css','reference.js':'application/javascript','dairy.js':'application/javascript','shared.css':'text/css','shared.js':'application/javascript','mobile.css':'text/css','mobile.js':'application/javascript','icon.svg':'image/svg+xml','icon-192.png':'image/png','icon-512.png':'image/png','login.jpg':'image/jpeg','offline.html':'text/html; charset=utf-8'}
+            allowed = {'import.js':'application/javascript','import.css':'text/css','login-preview.jpg':'image/jpeg','farms.js':'application/javascript','farms.css':'text/css','photo-retry.js':'application/javascript','pwa.css':'text/css','pwa.js':'application/javascript','apple-touch-icon.png':'image/png','icon-maskable-512.png':'image/png','feed-quantity.js':'application/javascript','feed-quantity.css':'text/css','dm-rate.css':'text/css','dm-rate.js':'application/javascript','milk-entry.css':'text/css','milk-entry.js':'application/javascript','finance-groups.css':'text/css','finance-groups.js':'application/javascript','search.js':'application/javascript','action-panels.css':'text/css','pregnancy-actions.js':'application/javascript','reproduction.css':'text/css','repro-desktop.js':'application/javascript','synchronization.css':'text/css','synchronization.js':'application/javascript','reference.css':'text/css','reference.js':'application/javascript','dairy.js':'application/javascript','shared.css':'text/css','shared.js':'application/javascript','mobile.css':'text/css','mobile.js':'application/javascript','icon.svg':'image/svg+xml','icon-192.png':'image/png','icon-512.png':'image/png','login.jpg':'image/jpeg','offline.html':'text/html; charset=utf-8'}
             if filename not in allowed or not (ASSETS/filename).is_file():
                 return original_send_html(self, 'Dosya bulunamadı', 404)
             return send_bytes(self, (ASSETS/filename).read_bytes(), allowed[filename])

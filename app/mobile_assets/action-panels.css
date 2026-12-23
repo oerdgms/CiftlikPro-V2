@@ -1,0 +1,176 @@
+@layer cp-reference {
+body:has(dialog.preg-sheet[open]){overflow:hidden!important}
+body dialog.preg-sheet{position:fixed!important;inset:0!important;margin:auto!important;border:0!important;border-radius:22px!important;padding:20px!important;width:min(440px,94vw)!important;max-width:100vw!important;max-height:88dvh!important;box-sizing:border-box!important;overflow:auto;overscroll-behavior:contain;color:#162f2a;background:white;box-shadow:0 18px 60px #102e2933;text-align:left}
+.preg-sheet::backdrop{background:#0b292665;backdrop-filter:blur(3px)}
+.preg-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:8px}
+.preg-title strong,.preg-sheet small{display:block;overflow-wrap:anywhere}
+.preg-title strong{font-size:19px}
+.preg-sheet small{font:500 13px/1.6 system-ui;color:#59736d}
+body dialog.preg-sheet .preg-title button{background:#edf5f2!important;color:#245747!important;width:44px!important;height:44px!important;border:0!important;border-radius:50%!important;font-size:24px!important;cursor:pointer}
+.preg-sheet .cp-extra-actions{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+body dialog.preg-sheet .cp-extra-actions>:is(details,form){padding:0!important;margin:0!important;border:none!important;background:none!important;width:100%!important}
+body dialog.preg-sheet .cp-extra-actions .preg-tile{display:grid!important;grid-template-columns:40px 1fr 16px!important;align-items:center!important;gap:12px!important;box-sizing:border-box!important;width:100%!important;background:#fff!important;color:#19362f!important;border:1px solid #dae6e0!important;border-radius:14px!important;padding:12px!important;margin:0!important;cursor:pointer;text-align:left!important;font:600 15px/1.35 system-ui!important;white-space:normal!important}
+.preg-tile::-webkit-details-marker,.preg-sheet .preg-tile::after,.preg-sheet .preg-tile::before{display:none!important}
+.preg-tile svg{box-sizing:content-box!important;padding:10px;border-radius:12px;background:#e4f6ed;color:#087953}
+.preg-tile.dry svg{background:#fff1db;color:#ad620a}
+.preg-tile.loss svg{background:#ffebeb;color:#bc4141}
+.preg-tile.loss span{color:#a63737}
+.preg-tile i{font:24px system-ui;color:#58736a}
+details[open]>.preg-tile i{transform:rotate(90deg)}
+.preg-sheet details form{display:grid;gap:10px;padding:10px 2px}
+.preg-sheet :is(input,select,.btn){box-sizing:border-box!important;max-width:100%!important;min-width:0!important;width:100%!important;min-height:44px;white-space:normal}
+@media(max-width:700px){
+body dialog.preg-sheet{margin:auto 0 0!important;width:100vw!important;border-radius:22px 22px 0 0!important;padding:18px 16px calc(20px + env(safe-area-inset-bottom))!important}
+}
+}
+@layer cp-reference {
+body.cp-app :is(.cp-panel-host,.hc-more,.health-more,.cp-repro-more,.cp-record) .cp-panel-open {
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+ min-width:0!important;min-height:40px!important;height:auto!important;width:auto!important;
+ padding:8px 11px!important;background:#edf7f3!important;color:#126449!important;
+ border:1px solid #bcd9cd!important;border-radius:10px!important;font:600 13px system-ui!important;cursor:pointer;
+}
+body.cp-app div.cp-panel-host{display:flex!important;align-items:center!important;justify-content:center!important}
+body.cp-app .cp-panel-host>.cp-panel-source{display:none!important}
+body.cp-app :is(.hc-more,.health-more,.cp-record) .cp-panel-open{width:38px!important;height:38px!important;min-height:38px!important;padding:0!important}
+body.cp-app .cp-finance-record.cp-record .cp-row-toggle.cp-panel-open{height:32px!important;min-height:32px!important;width:32px!important}
+body.cp-app .cp-panel-open svg{width:18px!important;height:18px!important;flex:none;pointer-events:none}
+body.cp-app .cp-panel-open::after,body.cp-app .cp-panel-open::before{display:none!important}
+body.cp-app .cp-repro-more>summary.cp-panel-open{width:100%!important}
+body dialog.preg-sheet .preg-title>div{min-width:0}
+body dialog.preg-sheet .preg-title button{flex:none}
+body dialog.preg-sheet .preg-tile span{overflow-wrap:anywhere}
+body dialog.preg-sheet .preg-tile:disabled{opacity:.55}
+body dialog.preg-sheet .preg-tile:hover{border-color:#8cc3af!important}
+}
+@layer cp-reference {
+body.cp-app .cp-ref-animal-row .cp-ref-row-options{position:absolute!important;right:4px!important;bottom:5px!important}
+body.cp-app .cp-ref-row-options .cp-panel-open{padding:0!important;width:40px!important;height:40px!important}
+body.cp-app .cp-ref-animal-row .cp-ref-animal-open>div{padding-right:14px!important}
+}
+
+/* Keep identity and actions in one auto-sized header, even with a long tag. */
+@layer cp-reference {
+  @media (max-width:650px) {
+    body.cp-app .performance-table tbody tr:has(.perf-row-actions) {
+      display:grid!important;
+      grid-template-columns:minmax(0,1fr) auto!important;
+      align-items:stretch!important;
+    }
+    body.cp-app .performance-table tbody tr:has(.perf-row-actions)>td {
+      grid-column:1/-1;
+      min-width:0!important;
+      width:auto!important;
+      box-sizing:border-box!important;
+    }
+    body.cp-app .performance-table tbody tr:has(.perf-row-actions)>td:first-child,
+    body.cp-app .performance-table tbody tr:has(.perf-row-actions)>td:last-child {
+      grid-area:1/1/2/2;
+      display:flex!important;
+      position:static!important;
+      align-items:center!important;
+      justify-content:flex-start!important;
+      padding:5px 6px!important;
+    }
+    body.cp-app .performance-table tbody tr:has(.perf-row-actions)>td:last-child {
+      grid-column:2/3;
+      justify-content:flex-end!important;
+    }
+    body.cp-app .performance-table .perf-animal-cell,
+    body.cp-app .performance-table .perf-animal-cell>* {
+      min-width:0!important;
+      white-space:normal!important;
+      overflow-wrap:anywhere!important;
+    }
+    body.cp-app .performance-table .perf-row-actions .cp-panel-open {
+      padding:6px 9px!important;
+      white-space:nowrap!important;
+    }
+  }
+}
+
+@layer cp-reference {
+  @media (max-width:900px) {
+    body.cp-app .performance-table .perf-row-actions .cp-panel-open .cp-panel-label {
+      display:none!important;
+    }
+    body.cp-app .performance-table .perf-row-actions.cp-panel-host .cp-panel-open {
+      width:38px!important;
+      height:38px!important;
+      min-height:38px!important;
+      padding:0!important;
+      box-sizing:border-box!important;
+    }
+    body.cp-app table.paddock-animal-table.cp-record-table tr.cp-record>td.cp-actions-cell::before {
+      content:none!important;
+      display:none!important;
+    }
+  }
+}
+
+/* Insemination history only. Keep the record actions beside their own attempt. */
+@layer cp-reference {
+  body.cp-app .cp-attempt-list>article.card {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) max-content!important;
+    align-items:center!important;
+    gap:12px!important;
+    min-width:0!important;
+  }
+  body.cp-app .cp-attempt-list>article.card>h3 {
+    margin:0!important;
+    overflow-wrap:anywhere;
+  }
+  body.cp-app .cp-attempt-list>article.card>.cp-attempt-values {
+    grid-area:2/1/3/-1;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    min-width:0;
+    gap:12px!important;
+  }
+  body.cp-app .cp-attempt-list>article.card>.cp-attempt-links {
+    grid-area:1/-2/2/-1;
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:center!important;
+    gap:6px!important;
+    margin:0!important;
+    width:auto!important;
+  }
+  body.cp-app .cp-attempt-list>article.card>.cp-attempt-links form {
+    display:flex!important;
+    margin:0!important;
+    width:auto!important;
+    padding:0!important;
+  }
+  body.cp-app .cp-attempt-list>article.card>.cp-attempt-links .btn {
+    box-sizing:border-box!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:auto!important;
+    min-width:44px!important;
+    min-height:40px!important;
+    margin:0!important;
+    padding:6px 10px!important;
+    white-space:nowrap!important;
+    font-size:13px!important;
+  }
+  @media (min-width:600px) {
+    body.cp-app .cp-attempt-list>article.card>.cp-attempt-values {
+      grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    }
+  }
+  @media (min-width:901px) {
+    body.cp-app .cp-attempt-list>article.card {
+      grid-template-columns:max-content minmax(0,1fr) max-content!important;
+    }
+    body.cp-app .cp-attempt-list>article.card>.cp-attempt-values {
+      grid-area:1/2/2/3;
+    }
+  }
+  @media (min-width:1150px) {
+    body.cp-app .cp-attempt-list>article.card>.cp-attempt-values {
+      grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    }
+  }
+}

@@ -34,10 +34,26 @@ def install(ns):
         ('rebuild_feed_cost_history', 'maliyet geçmişi'),
         ('password_verify', 'şifre kontrolü'),
         ('page', 'sayfa oluşturma'),
+        ('animal_financial_summary', 'finans özeti'),
+        ('animal_cost_values', 'bakım ve yem maliyeti'),
+        ('male_weight_performance', 'tartım analizi'),
+        ('dairy_lactation_summary', 'süt özeti'),
+        ('db', 'veritabanı açma'),
+        ('license_status', 'lisans kontrolü'),
+        ('ensure_archive_schema', 'şema kontrolü'),
         ('ration_summary', 'rasyon özeti'),
         ('ration_addition_recommendations', 'yem önerileri'),
     ):
         ns[name] = measured(label, ns[name])
+    import desktop_views, mobile_reference, photo_delivery, multi_farm
+    for module, name, label in (
+        (desktop_views, 'animal_document', 'masaüstü kart'),
+        (desktop_views, 'residence_document', 'kalış bilgisi'),
+        (mobile_reference, 'detail_markup', 'mobil kart'),
+        (photo_delivery, 'enhance_photos', 'fotoğraf bağlantıları'),
+        (multi_farm, 'enhance_document', 'işletme bağlantıları'),
+    ):
+        setattr(module, name, measured(label, getattr(module, name)))
     from multi_farm import Registry
     Registry.sync_accounts = measured('hesap eşitleme', Registry.sync_accounts)
     for method in ('do_GET', 'do_POST'):

@@ -1,5 +1,5 @@
 {
-  "App": "4a09a344edd8c05ea142db47fd691bfcc1e8b6a46b8b1196664983f65298fa10",
+  "App": "f899de2deedcebd2fa47b0be72ffe3b3ce9df5a82b27d22d356b685af9cbe914",
   "QuietThreadingHTTPServer": "b635be4d32610599b61fb1f4eadfdbd0e8e14760a85d03404c3bbeae753e7f0f",
   "_TestAutoClosingConnection": "5308eb52a3034d9442804a45cec618b3fe59d0f4a737b598fb4258de04d3e521",
   "_achievable_adg": "5916a419e18c739e13124de01e8680df70b8055f9feed961545e683e69244570",
@@ -51,7 +51,7 @@
   "animal_cost_values": "ef29c82f4f56a9bd4cbbc9ea82231707ecf0a19c441718e74068e3654577fc80",
   "animal_current_feed_context": "ba2785bd63e2a41ca40a95db165ab868bcdbf4617edc2b7c6216e5af816f7160",
   "animal_edit_tag_conflict": "cba9a107b71c593335e6b23a8dcf98659b06f9c7cb943d750932f504c5350231",
-  "animal_financial_summary": "6005f8fb2bab1090f256bb4ce995c76a93de6a68f24c21859a8f972b18f25c5b",
+  "animal_financial_summary": "04ca4b3b6300e8b556cbbe034983dd7746ea326ae6fe34b8a76db799b5a9772c",
   "animal_loss_breakdown": "d3fa7b5f236e2638f12cce6f909fe701a28cb1392eabb97f197e94dde8e97c7b",
   "animal_paddock_intervals": "2535b503e4dfd8293ee1314da1dfcc014b979a1f276d0b87913edb0bd38c94c4",
   "animal_report_display_value": "0b788b9db477f1d034a7836b32bd0dd79f93034f31400c3e2ff8993dd868621d",

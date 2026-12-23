@@ -31,7 +31,7 @@ PATHS = {
     'exit': '<path d="M9 3H4v18h5M13 7l5 5-5 5M8 12h13"/>',
     'check': '<circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/>',
     'flame': '<path d="M12 2c2 6-5 7-3 12 3 0 5-3 5-6 8 7 5 14-2 14C2 22 1 12 7 8c0 3 1 4 2 4-1-5 4-6 3-10z"/>',
-    'more': '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+    'more': '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
 }
 
 
@@ -275,7 +275,7 @@ def list_markup(ns, request_url, icon):
         notes = ' · '.join(x for x in [r.get('nickname'),ns['age_text'](r.get('birth_date')),r.get('breed')] if x)
         if r.get('last_milk') and r.get('milk_liters') is not None and r['group']=='lactating':
             notes += f' · Son süt {float(r["milk_liters"]):.1f} L'
-        rows += f'''<article class="cp-ref-animal-row"><a class="cp-ref-animal-open" href="{url}"><span class="cp-ref-list-photo">{photo(r['list_photo'],r['tag'],False)}</span><div><b>{esc(r['tag'])}</b><div class="cp-ref-badges">{badges(r)}</div><small>{esc(notes)}</small><small>{esc(r.get('paddock') or 'Padoksuz')}</small></div>{glyph('chevron')}</a><a class="cp-ref-row-edit" href="{edit}" aria-label="{esc(r['tag'])} kaydını düzenle">{glyph('edit')}</a></article>'''
+        rows += f'''<article class="cp-ref-animal-row"><a class="cp-ref-animal-open" href="{url}"><span class="cp-ref-list-photo">{photo(r['list_photo'],r['tag'],False)}</span><div><b>{esc(r['tag'])}</b><div class="cp-ref-badges">{badges(r)}</div><small>{esc(notes)}</small><small>{esc(r.get('paddock') or 'Padoksuz')}</small></div>{glyph('chevron')}</a><div class="cp-ref-row-options"><a href="{url}">Görüntüle</a><a class="cp-ref-row-edit" href="{edit}">Düzenle</a><a href="{url}#operations">Satış / zayiat işlemleri</a></div></article>'''
     if not rows:rows='<div class="cp-ref-empty">Aramana uygun hayvan bulunamadı.<a href="/all-animals">Filtreleri temizle</a></div>'
     options = '<option value="">Tüm padoklar</option>'+''.join(f'<option {"selected" if pad==p else ""} value="{esc(p)}">{esc(p)}</option>' for p in paddocks)
     kinds = ''.join(f'<option value="{key}" {"selected" if kind==key else ""}>{label}</option>' for key,label in [('all','Tüm hayvanlar'),('female','Dişi'),('male','Erkek'),('calf','Buzağı')])
@@ -359,7 +359,7 @@ def insemination_details(records, animal_id, fmt):
     history = ''.join(rows) or '<p class="cp-ref-note">Henüz tohumlama kaydı yok.</p>'
     return (f'<details id="cpInseminationDetails" class="cp-insemination-details">'
             f'<summary>Tohumlama Detayları ({len(records)})</summary>{history}'
-            f'<a class="cp-ref-bar" href="/inseminations?animal={animal_id}">+ Yeni tohumlama kaydı</a></details>')
+            f'<a class="cp-ref-bar" href="/inseminations?animal={animal_id}">Tohumlama İşlemleri</a></details>')
 
 
 def detail_markup(ns, request_url, icon):
@@ -373,7 +373,8 @@ def detail_markup(ns, request_url, icon):
         a = dict(original)
         pregnant = ns['current_pregnancy_record'](c,sid) if source=='animal' and a['gender']=='Dişi' else None
         milk = ns['dairy_lactation_summary'](c,sid) if source=='animal' and a['gender']=='Dişi' else None
-        financial = ns['animal_financial_summary'](c,original,source)
+        from performance_speed import card_finance
+        financial = card_finance(c, original, source, ns['animal_financial_summary'])
         feed = ns['animal_current_feed_context'](original,c)
         mother = c.execute('select id,tag from animals where id=?',(a.get('mother_id'),)).fetchone()
         pad = c.execute('select * from paddocks where id=?',(a.get('paddock_id'),)).fetchone()
